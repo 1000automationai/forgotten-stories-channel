@@ -1,0 +1,97 @@
+name: 3 - Build video
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "Video folder name (from the 'Script ready' email, e.g. 2026-12-21-the-christmas-truce)"
+        required: true
+      mode:
+        description: "preview = hardest 15 seconds + voice check (cheap). full = whole video + Shorts"
+        type: choice
+        options: [preview, full]
+        default: preview
+      script_approved:
+        description: "I have read/listened to the script and approve it"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: factory
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: inputs.script_approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      F: ${{ inputs.folder }}
+      MODE: ${{ inputs.mode }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+          pip install -q -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: kokoro-v1
+      - name: Reuse pictures from an earlier run (saves Modal credit)
+        run: |
+          mkdir -p "videos/$F"
+          (gh release download "work-$F" -p workfiles.zip -D /tmp && unzip -oq /tmp/workfiles.zip -d "videos/$F") || echo "first build"
+      - name: Connect Modal (AI pictures)
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: modal secret create hf-token HF_TOKEN="$HF_TOKEN" --force
+      - name: Build
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          echo "- $(date +%F): build '$MODE' started by the owner, script approved = yes" >> "videos/$F/OWNER-NOTES.md"
+          python -m factory.build "$F" "$MODE"
+      - name: Keep pictures for later runs
+        if: always()
+        run: |
+          cd "videos/$F" && zip -q -r /tmp/workfiles.zip ai archive _work/plan.json _work/plan_final.json _work/modal_done.json \
+            _work/voice.wav _work/words.json _work/timeline.json _work/voice_hash.json 2>/dev/null || true
+          cd - && (gh release create "work-$F" /tmp/workfiles.zip --title "Work files: $F" --notes "Pictures and voice kept so a re-build does not pay Modal again." --prerelease || \
+                   gh release upload "work-$F" /tmp/workfiles.zip --clobber) || true
+      - name: Publish the result
+        run: |
+          if [ "$MODE" = "preview" ]; then
+            gh release create "preview-$F" videos/$F/Preview/* --title "Preview: $F" --notes "Hardest 15 seconds + voice audition" --prerelease || \
+            gh release upload "preview-$F" videos/$F/Preview/* --clobber
+          else
+            cd "videos/$F" && zip -q -r "Final Upload/Proof.zip" Proof && cd -
+            gh release create "video-$F" "videos/$F/Final Upload/"* --title "Video: $F" --notes "Download, upload to YouTube as Unlisted, review, schedule." || \
+            gh release upload "video-$F" "videos/$F/Final Upload/"* --clobber
+          fi
+      - name: Save proof and notes
+        run: |
+          git config user.name "factory-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add "videos/$F/OWNER-NOTES.md" "videos/$F/Proof" 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Build $MODE: $F" && git pull --rebase && git push)
+      - name: Tell the owner
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m factory.tell video "$F" "$MODE"

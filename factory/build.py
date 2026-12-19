@@ -1,0 +1,153 @@
+"""Step 3: build the video from an approved script.
+
+python -m factory.build <video-folder> [full|preview]
+  preview = SOP Part G: only the hardest 15 seconds + a 3-voice audition (cheap check before the full build)
+  full    = long video + 4 Shorts + 3 thumbnails + titles/description + Proof folder with all checks
+"""
+import hashlib
+import json
+import shutil
+import sys
+
+from . import audit, music, package, render, visuals, voice
+from .common import USAGE, VIDEOS, log, read_json, run, setting, write_json
+
+
+def _hash(obj):
+    return hashlib.sha1(json.dumps(obj, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def busiest_window(shots, length=15.0, search_until=240.0):
+    best, best_t = -1, 0.0
+    starts = [s["start"] for s in shots]
+    for t in starts:
+        if t > search_until:
+            break
+        n = sum(1 for x in starts if t <= x < t + length)
+        if n > best:
+            best, best_t = n, t
+    return best_t, best_t + length
+
+
+def main(name, mode="full"):
+    folder = VIDEOS / name
+    script = read_json(folder / "script.json")
+    work = folder / "_work"
+    out = folder / ("Preview" if mode == "preview" else "Final Upload")
+    for d in (work, out, folder / "Proof"):
+        d.mkdir(parents=True, exist_ok=True)
+    report = {"video": name, "mode": mode}
+
+    # 1. voice (reused when the script has not changed)
+    sh = _hash([(s["text"], s["mood"]) for s in script["scenes"]] + [setting("VOICE")])
+    if (work / "voice.wav").exists() and read_json(work / "voice_hash.json") == sh:
+        timeline, words = read_json(work / "timeline.json"), read_json(work / "words.json")
+    else:
+        timeline, words = voice.narrate(script["scenes"], work)
+        write_json(work / "voice_hash.json", sh)
+    report.update(minutes=round(timeline["duration"] / 60, 1), wpm=timeline["wpm"])
+
+    # 2. shot plan (one picture per sentence, max 5 s)
+    plan = read_json(work / "plan.json")
+    if not plan or plan.get("voice_hash") != sh:
+        sents = visuals.sentences(script, words)
+        plan = visuals.plan_shots(script, sents)
+        plan["voice_hash"] = sh
+        write_json(work / "plan.json", plan)
+    window = busiest_window(plan["shots"]) if mode == "preview" else None
+    view = plan if not window else {"characters": plan["characters"],
+                                    "shots": [s for s in plan["shots"] if s["end"] > window[0] and s["start"] < window[1]]}
+
+    # 3. archive pictures (free licences only) and AI recreations on Modal (cost-capped)
+    credits = visuals.fetch_archive(view["shots"], folder)
+    max_st, max_cl = int(setting("MAX_AI_STILLS", "45")), int(setting("MAX_AI_CLIPS", "12"))
+    spec = visuals.build_modal_spec(view, script, max_st, max_cl)
+    limit = float(setting("MAX_MODAL_DOLLARS", "4"))
+    while visuals.estimate_cost(spec) > limit and (max_cl > 0 or max_st > 10):
+        max_cl, max_st = (max_cl - 2, max_st) if max_cl > 0 else (max_cl, max_st - 5)
+        for s in view["shots"]:
+            s.pop("same_as", None)
+        spec = visuals.build_modal_spec(view, script, max_st, max(0, max_cl))
+    report["modal_estimate_usd"] = visuals.estimate_cost(spec)
+    report["ai_stills"], report["ai_clips"] = len(spec["shots"]), sum(1 for s in spec["shots"] if s.get("motion"))
+    if spec["shots"]:
+        if read_json(work / "modal_done.json") != _hash(spec):
+            visuals.run_modal(spec, folder)
+            write_json(work / "modal_done.json", _hash(spec))
+        visuals.attach_ai(view, folder)
+
+    # 4. picture check; one cheap re-try round for failed AI pictures (stills only)
+    flags = visuals.check_pictures(view, folder, script)
+    by_id = {s["id"]: s for s in view["shots"]}
+    retry = []
+    for f in flags:
+        s = by_id.get(f.get("id"))
+        if not s:
+            continue
+        if s["type"] == "archive":
+            s.update(type="ai", prompt=s.get("fallback_ai") or s.get("query"), motion=False)
+            s.pop("file", None)
+        if s["type"] == "ai":
+            s["prompt"] = f"{s.get('prompt', '')} (Avoid this problem: {f.get('reason', '')})"
+            retry.append(s)
+    report["picture_flags"] = len(flags)
+    if retry and mode == "full":
+        rspec = visuals.build_modal_spec({"characters": plan["characters"], "shots": retry}, script, 15, 0)
+        for k, s in enumerate(rspec["shots"]):
+            s["seed"] += 777 + k
+        visuals.run_modal(rspec, folder)
+        visuals.attach_ai({"characters": plan["characters"], "shots": retry}, folder)
+    write_json(work / "plan_final.json", plan)
+
+    # 5. sound
+    music.score(timeline, work / "score.wav")
+    music.mix(work / "voice.wav", work / "score.wav", work / "mix.wav")
+
+    # 6. edit
+    picture, shots = render.render_video(plan, folder, work, timeline["duration"], only=window)
+    report["shots"] = len(shots)
+    if window:
+        inwin = [s for s in shots if s["end"] >= window[0] and s["start"] <= window[1]]
+        t0 = min(s["start"] for s in inwin)
+        clip_len = sum(s["end"] - s["start"] for s in inwin)
+        run(["ffmpeg", "-v", "error", "-y", "-ss", t0, "-t", clip_len, "-i", work / "mix.wav", work / "mix_win.wav"])
+        render.subtitles([w for w in words if t0 <= w["s"] < t0 + clip_len], work / "subs_win.ass", offset=t0)
+        render.finish(picture, work / "mix_win.wav", work / "subs_win.ass", out / "PREVIEW_hardest_15s.mp4")
+        lines = [s["text"] for s in script["scenes"][:1]]
+        voice.audition([" ".join(lines)[:400]], out)
+        write_json(out / "report.json", report | {"window": window, "ai_usage": USAGE})
+        log("preview ready:", report)
+        return report
+
+    render.subtitles(words, work / "subs.ass")
+    final = out / f"{name}.mp4"
+    render.finish(picture, work / "mix.wav", work / "subs.ass", final)
+    shutil.copy(work / "subs.ass", out / "subtitles-karaoke.ass")
+    srt = out / "subtitles-english.srt"
+    run(["ffmpeg", "-v", "error", "-y", "-i", work / "subs.ass", srt])
+
+    # 7. checks, Shorts, packaging
+    audit.sync_audit(picture, shots, words, folder, work)
+    shorts = package.pick_shorts(script, timeline, words)
+    made = []
+    for k, s in enumerate(shorts):
+        try:
+            made.append(package.make_short(k, s, picture, work / "mix.wav", words, work, out))
+        except Exception as e:  # one broken Short must not stop the long video
+            log("short failed", k, e)
+    package.thumbnails(plan, folder, out, script)
+    package.metadata(script, timeline, folder, out, credits, shorts)
+    review = audit.risk_review(final, script, (out / "title-description-tags.txt").read_text(), folder, work,
+                               timeline["duration"])
+    report.update(shorts=len(made), verdict=review.get("verdict"), self_score=review.get("self_score"),
+                  archive_pictures=len(credits), ai_usage=USAGE)
+    write_json(folder / "Proof" / "report.json", report)
+    for f in ("SCRIPT.md", "CLAIMS.csv", "OWNER-NOTES.md"):
+        if (folder / f).exists():
+            shutil.copy(folder / f, folder / "Proof" / f)
+    log("DONE", report)
+    return report
+
+
+if __name__ == "__main__":
+    print(json.dumps(main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "full"), indent=1))

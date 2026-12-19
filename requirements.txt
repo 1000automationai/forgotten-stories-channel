@@ -1,0 +1,6 @@
+requests
+pillow
+numpy
+soundfile
+kokoro>=0.9
+modal

@@ -1,0 +1,70 @@
+name: 2 - Make script
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Video topic (paste an idea title, or type your own)"
+        required: true
+      notes:
+        description: "Your angle or notes for the story (optional)"
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: factory
+  cancel-in-progress: false
+
+jobs:
+  script:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+          pip install -q -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: kokoro-v1
+      - name: Research, claim ledger, script, checks
+        id: s
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TOPIC: ${{ inputs.topic }}
+          NOTES: ${{ inputs.notes }}
+          PYTHONUNBUFFERED: "1"
+        run: python -m factory.script "$TOPIC" "$NOTES"
+      - name: Audio-only test (voice + music)
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python -m factory.audio_test "${{ steps.s.outputs.folder }}"
+      - name: Save the script
+        run: |
+          git config user.name "factory-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add "videos/${{ steps.s.outputs.folder }}/script.json" "videos/${{ steps.s.outputs.folder }}/SCRIPT.md" \
+                  "videos/${{ steps.s.outputs.folder }}/CLAIMS.csv" "videos/${{ steps.s.outputs.folder }}/OWNER-NOTES.md"
+          git commit -m "Script: ${{ steps.s.outputs.folder }}" && git pull --rebase && git push
+      - name: Publish the audio test
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          F="${{ steps.s.outputs.folder }}"
+          gh release create "script-$F" "videos/$F/_work/audio-test.mp3" "videos/$F/SCRIPT.md" \
+            --title "Script: $F" --notes "Audio-only test of the script. Read SCRIPT.md, listen, then build." || \
+          gh release upload "script-$F" "videos/$F/_work/audio-test.mp3" "videos/$F/SCRIPT.md" --clobber
+      - name: Tell the owner
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m factory.tell script "${{ steps.s.outputs.folder }}"

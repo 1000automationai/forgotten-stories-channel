@@ -1,0 +1,41 @@
+# ============================================================
+#  FORGOTTEN STORIES - FACTORY SETTINGS
+#  Lines starting with # are notes. Change values here, not in the code.
+#  Secret keys are NOT stored here: GitHub -> Settings -> Secrets and variables -> Actions
+#    GEMINI_API_KEY (required)  MODAL_TOKEN_ID + MODAL_TOKEN_SECRET + HF_TOKEN (AI pictures)
+#    GROQ_API_KEY (optional backup writer for small jobs)
+# ============================================================
+
+CHANNEL_NAME=Forgotten Stories
+CHANNEL_HANDLE=@ForgottenStoriesDocs
+
+# Length: 2,400-2,800 words at 150-160 words per minute = 15-18 minutes
+TARGET_WORDS=2600
+MIN_WORDS=1900
+TARGET_WPM=155
+
+# Free Gemini models, tried in this order (each model has its own free daily limit)
+GEMINI_MODELS=gemini-3.8-flash,gemini-4-hydrogen,gemini-3.6-flash,gemini-3.5-flash-lite
+# Cheaper models for simple checks (titles, tags, picture checks)
+CHECK_MODELS=gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.8-flash
+
+# Voice: free Kokoro voice (owner-approved am_michael); speed per mood is in factory/moods.py
+VOICE=am_michael
+VOICE_PITCH=0.95
+
+# AI pictures on Modal (free $30/month credit). Hard limits per video keep the cost down.
+MAX_AI_STILLS=45
+MAX_AI_CLIPS=12
+# Estimated Modal cost per video is printed in every report; the build stops before Modal if above this
+MAX_MODAL_DOLLARS=4
+
+# Music under the voice (dB quieter than the narration)
+MUSIC_UNDER_DB=13
+
+# Shorts per long video
+SHORTS=4
+
+# Publishing (New York time): long video every 2 days at 14:00, Shorts at 12:00 and 17:00
+PUBLISH_TZ=America/New_York
+LONG_HOUR=14
+SHORT_HOURS=12,17

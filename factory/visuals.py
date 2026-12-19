@@ -1,0 +1,290 @@
+"""Shot plan (one picture per sentence, max 5 s), archive photos from Wikimedia Commons (free licences only),
+AI recreations on Modal (approved Test-2 models) with a hard cost cap, and an AI picture check."""
+import json
+import math
+import re
+import subprocess
+import time
+from pathlib import Path
+
+import requests
+from PIL import Image
+
+from . import moods
+from .common import ROOT, ask, log, rulebook, setting
+
+UA = {"User-Agent": "ForgottenStoriesFactory/1.0 (educational history channel)"}
+COMMONS = "https://commons.wikimedia.org/w/api.php"
+OK_LICENCE = re.compile(r"(public domain|^pd|cc0|cc[- ]by(-sa)?[- ]?\d|cc[- ]by(-sa)?$|no restrictions)", re.I)
+BAD_LICENCE = re.compile(r"(nc|nd|non-?commercial|no ?deriv|fair use|copyrighted)", re.I)
+H100_PER_SEC = 3.95 / 3600
+
+
+# ------------------------------------------------------------------ sentences with times
+def sentences(script, words):
+    """Split every scene into sentences and give each its start/end from the voice's word timings."""
+    out = []
+    for sc in script["scenes"]:
+        sw = [w for w in words if w["scene"] == sc["n"]]
+        if not sw:
+            continue
+        sents = [s.strip() for s in re.split(r"(?<=[.!?…])\s+", sc["text"].replace("~", "").strip()) if s.strip()]
+        total_chars = sum(len(s) for s in sents) or 1
+        pos = 0
+        for s in sents:
+            a = int(len(sw) * pos / total_chars)
+            pos += len(s)
+            b = max(a + 1, int(len(sw) * pos / total_chars))
+            seg = sw[a:min(b, len(sw))] or sw[-1:]
+            out.append({"id": len(out), "scene": sc["n"], "mood": sc["mood"], "text": s,
+                        "start": seg[0]["s"], "end": seg[-1]["e"]})
+    for i in range(len(out) - 1):  # no gaps: each sentence lasts until the next starts
+        out[i]["end"] = out[i + 1]["start"]
+    return out
+
+
+# ------------------------------------------------------------------ shot plan
+def plan_shots(script, sents):
+    era = script.get("era_card")
+    famous = script.get("famous_people", [])
+    plan = []
+    for k in range(0, len(sents), 45):
+        batch = sents[k:k + 45]
+        listing = "\n".join(
+            f"{s['id']} | {s['end'] - s['start']:.1f}s | mood={s['mood']} | {s['text']}" for s in batch)
+        res = ask(
+            f"ERA CARD: {era}\nFAMOUS PUBLIC FIGURES IN THIS STORY (never show their photo or AI face): {famous}\n\n"
+            "For each narration sentence below, choose the visuals shown WHILE it is spoken (SOP Part E): whatever the "
+            "sentence names (person, place, object, date, document) must be on screen. Number of visuals = "
+            "ceil(seconds / 4.5), at least 1 (in the first 60 seconds of the video use ceil(seconds / 3)).\n"
+            "Each visual is ONE of:\n"
+            ' - {"type":"archive","query":"3-6 word Wikimedia Commons search for a real historical photo/painting/map/'
+            'document of exactly this","fallback_ai":"AI prompt to use if no archive picture exists"}\n'
+            ' - {"type":"ai","prompt":"detailed visual description of the scene in the era card\'s period, positively '
+            'described clothes/objects (never write no X), people\'s faces/body language matching the mood","motion":'
+            'true/false (true only for action or life moments that benefit from a 5-second moving clip),"character":'
+            '"name of a recurring ordinary (non-famous) person or empty","object_closeup":true/false}\n'
+            ' - {"type":"card","kind":"date|name|quote|text|map","title":"BIG TEXT (max 6 words)","sub":"small text"}\n'
+            "Use archive first whenever real photos/paintings could exist (photos only after ~1840). Use cards for dates, "
+            "names of key people the first time, documented quotes, and famous people (name card instead of a face). "
+            "Vary the visuals; never the same picture twice in a row. Ad-safe: no blood, bodies, gore.\n"
+            "Also list recurring ordinary characters with a portrait description (period clothes, age, face).\n"
+            'Return JSON {"characters":{"Name":"portrait description"},"shots":[{"sentence":0,"visuals":[{...}]}]}\n\n'
+            f"SENTENCES (id | seconds | mood | text):\n{listing}",
+            system=rulebook(), temperature=0.5)
+        plan.append(res)
+        log(f"shot plan for sentences {batch[0]['id']}-{batch[-1]['id']}")
+    chars, shots = {}, []
+    by_id = {s["id"]: s for s in sents}
+    for p in plan:
+        chars.update(p.get("characters") or {})
+        for item in p.get("shots", []):
+            s = by_id.get(item.get("sentence"))
+            if not s:
+                continue
+            vis = item.get("visuals") or [{"type": "card", "kind": "text", "title": s["text"][:40], "sub": ""}]
+            need = max(1, math.ceil((s["end"] - s["start"]) / (3.0 if s["start"] < 60 else 4.5)))
+            while len(vis) < need:  # not enough pictures: reuse as a different crop
+                vis.append(dict(vis[len(vis) % len(vis)], crop=len(vis)))
+            dur = (s["end"] - s["start"]) / len(vis)
+            for j, v in enumerate(vis):
+                shots.append(dict(v, sentence=s["id"], mood=s["mood"], scene=s["scene"], words=s["text"],
+                                  start=round(s["start"] + j * dur, 3), end=round(s["start"] + (j + 1) * dur, 3)))
+    for i, sh in enumerate(shots):
+        sh["id"] = f"s{i:03d}"
+    return {"characters": chars, "shots": shots}
+
+
+# ------------------------------------------------------------------ archive (Wikimedia Commons)
+def commons_search(query, n=6):
+    try:
+        j = requests.get(COMMONS, headers=UA, timeout=40, params={
+            "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrsearch": query,
+            "gsrlimit": n, "prop": "imageinfo", "iiprop": "url|extmetadata|size|mime", "iiurlwidth": 1920}).json()
+    except Exception as e:
+        log("commons search failed", query, e)
+        return []
+    found = []
+    for p in (j.get("query", {}).get("pages", {}) or {}).values():
+        ii = (p.get("imageinfo") or [{}])[0]
+        md = ii.get("extmetadata", {})
+        lic = (md.get("LicenseShortName", {}) or {}).get("value", "")
+        if not ii.get("thumburl") or "image/" not in ii.get("mime", "") or "svg" in ii.get("mime", ""):
+            continue
+        if not OK_LICENCE.search(lic) or BAD_LICENCE.search(lic) or ii.get("width", 0) < 700:
+            continue
+        artist = re.sub("<[^>]+>", "", (md.get("Artist", {}) or {}).get("value", "")).strip()[:80]
+        date = re.sub("<[^>]+>", "", (md.get("DateTimeOriginal", {}) or {}).get("value", "")).strip()[:30]
+        found.append({"url": ii["thumburl"], "page": ii.get("descriptionurl"), "licence": lic, "artist": artist,
+                      "date": date, "title": p.get("title", "").replace("File:", "")})
+    return found
+
+
+def fetch_archive(shots, folder):
+    adir = folder / "archive"
+    adir.mkdir(exist_ok=True)
+    cache, credits = {}, []
+    for sh in shots:
+        if sh["type"] != "archive":
+            continue
+        q = sh.get("query", "")
+        if q not in cache:
+            cache[q] = commons_search(q)
+            time.sleep(0.5)
+        cands = cache[q]
+        pick = cands[sh.get("crop", 0) % len(cands)] if cands else None
+        if not pick:
+            sh.update(type="ai", prompt=sh.get("fallback_ai") or sh.get("query"), motion=False)
+            continue
+        path = adir / (re.sub(r"[^A-Za-z0-9]+", "_", pick["title"])[:60] + ".jpg")
+        if not path.exists():
+            try:
+                data = requests.get(pick["url"], headers=UA, timeout=60).content
+                Image.open(__import__("io").BytesIO(data)).convert("RGB").save(path, quality=92)
+            except Exception as e:
+                log("download failed", pick["url"], e)
+                sh.update(type="ai", prompt=sh.get("fallback_ai") or q, motion=False)
+                continue
+            credits.append(pick)
+        year = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", pick["date"] or pick["title"])
+        sh.update(file=str(path.relative_to(folder)), label=f"ARCHIVE · {year.group(1)}" if year else "ARCHIVE",
+                  credit=pick)
+    return credits
+
+
+# ------------------------------------------------------------------ AI recreations on Modal
+def era_style(era):
+    period = (era or {}).get("period", "")
+    place = (era or {}).get("place", "")
+    return (f"Cinematic film still from a high-budget historical drama set in {place} during {period}, shot on 35mm "
+            "film, natural light, period-accurate clothing, buildings and objects, muted true-to-life colours, subtle "
+            "film grain, sharp focus, highly detailed faces with natural skin. Not CGI, not a cartoon. No text, no "
+            "letters, no watermark.")
+
+
+def build_modal_spec(plan, script, max_stills, max_clips):
+    ai = [s for s in plan["shots"] if s["type"] == "ai"]
+    uniq, keep = {}, []
+    for s in ai:  # identical prompts share one picture (different crop)
+        key = (s.get("prompt") or "")[:200]
+        if key in uniq:
+            s["same_as"] = uniq[key]
+        else:
+            uniq[key] = s["id"]
+            keep.append(s)
+    if len(keep) > max_stills:  # over budget: extra shots reuse the nearest picture as a crop
+        step = len(keep) / max_stills
+        chosen = {keep[int(i * step)]["id"] for i in range(max_stills)}
+        last = None
+        for s in ai:
+            if s["id"] in chosen:
+                last = s["id"]
+            elif "same_as" not in s:
+                s["same_as"] = last or next(iter(chosen))
+                s["crop"] = s.get("crop", 0) + 1
+        keep = [s for s in keep if s["id"] in chosen]
+    motion = [s for s in keep if s.get("motion")]
+    motion = motion[:max_clips]
+    names = set(plan["characters"])
+    style = era_style(script.get("era_card"))
+    spec = {"characters": {}, "shots": []}
+    for i, (n, desc) in enumerate(plan["characters"].items()):
+        if any(s.get("character") == n for s in keep):
+            spec["characters"][re.sub(r"\W+", "_", n)] = {
+                "prompt": f"Head and shoulders portrait, plain background. {desc}. {style}", "seed": 500 + i}
+    for k, s in enumerate(keep):
+        mood_look = moods.look(s["mood"])
+        prompt = f"{s.get('prompt', '')} Mood and lighting: {mood_look}."
+        if s.get("object_closeup"):
+            prompt += " Close-up of the object only, empty of people."
+        ch = re.sub(r"\W+", "_", s.get("character") or "")
+        spec["shots"].append({
+            "id": s["id"], "prompt": prompt, "seed": 9000 + k, "style": style,
+            "refs": [ch] if ch and ch in spec["characters"] and s.get("character") in names else [],
+            **({"motion": f"Subtle realistic movement: {s.get('prompt', '')[:300]}, {moods.camera(s['mood'])} "
+                          "cinematic camera move."} if s in motion else {})})
+    return spec
+
+
+def estimate_cost(spec):
+    n_st = len(spec["shots"]) + len(spec["characters"])
+    n_cl = sum(1 for s in spec["shots"] if s.get("motion"))
+    secs = 240 + n_st * 7 + (n_cl * 80 + min(4, n_cl) * 300 if n_cl else 0)
+    return round(secs * H100_PER_SEC, 2)
+
+
+def run_modal(spec, folder):
+    sp = folder / "_work" / "modal_spec.json"
+    sp.write_text(json.dumps(spec, indent=1))
+    out = folder / "ai"
+    out.mkdir(exist_ok=True)
+    t = time.time()
+    p = subprocess.run(["modal", "run", str(ROOT / "factory" / "modal_gen.py"), "--spec", str(sp), "--out-dir", str(out)],
+                       capture_output=True, text=True)
+    (folder / "_work" / "modal_log.txt").write_text(p.stdout[-20000:] + "\n" + p.stderr[-20000:])
+    if p.returncode != 0:
+        log(p.stderr[-3000:])
+        raise RuntimeError("Modal picture step failed (see _work/modal_log.txt)")
+    log(f"Modal finished in {(time.time() - t) / 60:.1f} min")
+    return out
+
+
+def attach_ai(plan, folder):
+    ai_dir = folder / "ai"
+    by_id = {s["id"]: s for s in plan["shots"]}
+    for s in plan["shots"]:
+        if s["type"] != "ai":
+            continue
+        src = s.get("same_as") or s["id"]
+        clip, still = ai_dir / f"clip_{src}.mp4", ai_dir / f"{src}.png"
+        if clip.exists() and src == s["id"]:
+            s["file"], s["kind"] = str(clip.relative_to(folder)), "clip"
+        elif still.exists():
+            s["file"], s["kind"] = str(still.relative_to(folder)), "image"
+        s["label"] = "AI RECREATION"
+        if "file" not in s:  # picture failed: fall back to a text card so the line still has a visual
+            s.update(type="card", kind="text", title=s["words"][:48], sub="")
+        by_id[s["id"]] = s
+
+
+# ------------------------------------------------------------------ picture check (free Gemini vision)
+def contact_sheet(items, folder, path, cols=4, w=480, h=270):
+    from PIL import ImageDraw, ImageFont
+    rows = math.ceil(len(items) / cols)
+    sheet = Image.new("RGB", (cols * w, rows * (h + 70)), "white")
+    d = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default()
+    for k, (label, img_path, text) in enumerate(items):
+        x, y = (k % cols) * w, (k // cols) * (h + 70)
+        try:
+            im = Image.open(folder / img_path).convert("RGB")
+            im.thumbnail((w - 6, h - 6))
+            sheet.paste(im, (x + 3, y + 3))
+        except Exception:
+            d.rectangle([x + 3, y + 3, x + w - 3, y + h - 3], fill="grey")
+        d.text((x + 4, y + h + 2), label, fill="red", font=font)
+        for li, line in enumerate(re.findall(".{1,70}(?:\\s|$)", text)[:4]):
+            d.text((x + 4, y + h + 14 + li * 12), line.strip(), fill="black", font=font)
+    sheet.save(path, quality=85)
+    return path
+
+
+def check_pictures(plan, folder, script):
+    """Every archive picture and AI still is checked against its sentence, the era card and ad-safety."""
+    items = [s for s in plan["shots"] if s.get("file") and s.get("kind") != "clip" and not s.get("same_as")]
+    bad = []
+    proof = folder / "Proof"
+    proof.mkdir(exist_ok=True)
+    for k in range(0, len(items), 12):
+        group = items[k:k + 12]
+        sheet = contact_sheet([(g["id"], g["file"], g["words"]) for g in group], folder,
+                              proof / f"picture-check-{k // 12 + 1:02d}.jpg")
+        res = ask(
+            f"ERA CARD: {script.get('era_card')}\nEach tile shows a picture (id in red) and the sentence spoken while "
+            "it is on screen. Flag a tile ONLY if: the picture clearly does not show what the sentence is about; it "
+            "breaks the era (modern objects, wrong clothes/uniforms); it has readable text, logos or watermarks (AI "
+            "pictures only); it shows blood, bodies, gore or extremist symbols; or it is broken/distorted (melted "
+            "faces, extra limbs).\nReturn JSON {\"flags\":[{\"id\":\"s001\",\"reason\":\"\"}]}",
+            images=[sheet], kind="check", temperature=0.1)
+        bad += res.get("flags", [])
+    return bad
