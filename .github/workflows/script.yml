@@ -31,7 +31,9 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
-          pip install -q -r requirements.txt
+          pip install -q -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          # this optional add-on breaks with the newest PyTorch and the voice does not need it
+          pip uninstall -y -q spacy-curated-transformers curated-transformers || true
       - uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
@@ -45,10 +47,6 @@ jobs:
           NOTES: ${{ inputs.notes }}
           PYTHONUNBUFFERED: "1"
         run: python -m factory.script "$TOPIC" "$NOTES"
-      - name: Audio-only test (voice + music)
-        env:
-          PYTHONUNBUFFERED: "1"
-        run: python -m factory.audio_test "${{ steps.s.outputs.folder }}"
       - name: Save the script
         run: |
           git config user.name "factory-bot"
@@ -56,7 +54,19 @@ jobs:
           git add "videos/${{ steps.s.outputs.folder }}/script.json" "videos/${{ steps.s.outputs.folder }}/SCRIPT.md" \
                   "videos/${{ steps.s.outputs.folder }}/CLAIMS.csv" "videos/${{ steps.s.outputs.folder }}/OWNER-NOTES.md"
           git commit -m "Script: ${{ steps.s.outputs.folder }}" && git pull --rebase && git push
+      - name: Audio-only test (voice + music)
+        id: a
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python -m factory.audio_test "${{ steps.s.outputs.folder }}"
+      - name: Save script numbers (length, speed)
+        if: steps.a.outcome == 'success'
+        run: |
+          git add "videos/${{ steps.s.outputs.folder }}/script.json"
+          git diff --cached --quiet || (git commit -m "Audio test numbers" && git pull --rebase && git push)
       - name: Publish the audio test
+        if: steps.a.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

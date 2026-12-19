@@ -42,7 +42,9 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
-          pip install -q -r requirements.txt
+          pip install -q -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          # this optional add-on breaks with the newest PyTorch and the voice does not need it
+          pip uninstall -y -q spacy-curated-transformers curated-transformers || true
       - uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
