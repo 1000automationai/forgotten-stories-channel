@@ -15,6 +15,8 @@ on:
         description: "I have read/listened to the script and approve it"
         type: boolean
         default: false
+  push:
+    paths: ["requests/build.txt"]   # Claude writes this file when the owner approves in chat (works from a phone)
 
 permissions:
   contents: write
@@ -26,15 +28,22 @@ concurrency:
 
 jobs:
   build:
-    if: inputs.script_approved
+    if: github.event_name == 'push' || inputs.script_approved
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:
-      F: ${{ inputs.folder }}
-      MODE: ${{ inputs.mode }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - name: Which video and mode
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            F=$(grep '^folder=' requests/build.txt | cut -d= -f2-); MODE=$(grep '^mode=' requests/build.txt | cut -d= -f2-)
+            echo "Approved by the owner in chat: $(grep '^approved=' requests/build.txt | cut -d= -f2-)"
+          else
+            F="${{ inputs.folder }}"; MODE="${{ inputs.mode }}"
+          fi
+          echo "F=$F" >> $GITHUB_ENV; echo "MODE=$MODE" >> $GITHUB_ENV
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
