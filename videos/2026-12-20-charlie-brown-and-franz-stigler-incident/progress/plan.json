@@ -1,0 +1,237 @@
+{
+ "shape": "A dual trajectory of two enemy pilots colliding over icy skies, followed by a 46-year secret search and improbable late-life brotherhood.",
+ "opening_question": "What makes an enemy fighter pilot spare a helpless bomber and escort it to safety across enemy lines?",
+ "title_options": [
+  "Why Didn't This German Ace Shoot Down a Defenseless American Bomber in 1943?",
+  "1 Fighter Ace, 1 Shattered Bomber, and a 46-Year Secret",
+  "What Happened When a German Ace Met the Bomber Pilot He Spared?",
+  "The 20-Minute Escort Over Bremen: Why Franz Stigler Flew Alongside His Enemy",
+  "How a Secret Code of Honor Saved a Flying Fortress Over Nazi Germany"
+ ],
+ "scenes": [
+  {
+   "n": 1,
+   "beat": "Intro hook: On December 20, 1943, Charlie Brown pilots a heavily targeted B-17 Flying Fortress over Bremen in frozen winter air.",
+   "claims": [
+    "C1"
+   ],
+   "mood": "tense",
+   "note": ""
+  },
+  {
+   "n": 2,
+   "beat": "Flak shells burst at 8,320 meters, shattering the nose Plexiglas and crippling the bomber's engines.",
+   "claims": [
+    "C1",
+    "C2"
+   ],
+   "mood": "danger",
+   "note": ""
+  },
+  {
+   "n": 3,
+   "beat": "Falling out of formation as a straggler, the bomber is swarmed by over a dozen German fighters in a relentless ten-minute barrage.",
+   "claims": [
+    "C2",
+    "C3"
+   ],
+   "mood": "danger",
+   "note": ""
+  },
+  {
+   "n": 4,
+   "beat": "Severe carnage inside the bomber: tail gunner Hugh Eckenrode is killed, and surviving crew members suffer severe wounds and extreme cold.",
+   "claims": [
+    "C3",
+    "C4"
+   ],
+   "mood": "grief",
+   "note": ""
+  },
+  {
+   "n": 5,
+   "beat": "Luftwaffe ace Franz Stigler spots the wounded bomber from his airfield and scrambles his Messerschmitt Bf 109 to finish it off.",
+   "claims": [
+    "C5"
+   ],
+   "mood": "tense",
+   "note": ""
+  },
+  {
+   "n": 6,
+   "beat": "Closing in for the kill, Stigler pulls alongside and sees gaping fuselage holes exposing freezing, bleeding American airmen.",
+   "claims": [
+    "C5",
+    "C6"
+   ],
+   "mood": "tense",
+   "note": "subscribe ask"
+  },
+  {
+   "n": 7,
+   "beat": "Stigler hesitates as the words of his former mentor Gustav Rödel echo in his mind regarding honor and mercy in battle.",
+   "claims": [
+    "C6"
+   ],
+   "mood": "authority",
+   "note": ""
+  },
+  {
+   "n": 8,
+   "beat": "Viewing the shattered bomber as equivalent to men in parachutes, Stigler resolves not to pull the trigger.",
+   "claims": [
+    "C6"
+   ],
+   "mood": "authority",
+   "note": ""
+  },
+  {
+   "n": 9,
+   "beat": "Stigler attempts to communicate through hand gestures, motioning for Charlie Brown to land in Germany or flee to neutral Sweden.",
+   "claims": [
+    "C7"
+   ],
+   "mood": "curious",
+   "note": ""
+  },
+  {
+   "n": 10,
+   "beat": "Confused and terrified, the wounded American airmen fail to understand Stigler's hand signals and push forward.",
+   "claims": [
+    "C7"
+   ],
+   "mood": "curious",
+   "note": ""
+  },
+  {
+   "n": 11,
+   "beat": "Stigler takes an astonishing risk by flying inches from the B-17's wing to shield the defenseless plane from German anti-aircraft guns.",
+   "claims": [
+    "C7"
+   ],
+   "mood": "wonder",
+   "note": ""
+  },
+  {
+   "n": 12,
+   "beat": "The silent escort continues over coastal flak batteries until reaching open water, where Stigler offers a final salute and departs.",
+   "claims": [
+    "C7"
+   ],
+   "mood": "wonder",
+   "note": "comment prompt"
+  },
+  {
+   "n": 13,
+   "beat": "Charlie Brown struggles across 250 miles of cold North Sea ocean to reach the safety of RAF Seething in England.",
+   "claims": [
+    "C7",
+    "C8"
+   ],
+   "mood": "wonder",
+   "note": ""
+  },
+  {
+   "n": 14,
+   "beat": "Upon landing, Brown debriefs his commanders about the enemy pilot who spared their lives.",
+   "claims": [
+    "C8"
+   ],
+   "mood": "authority",
+   "note": ""
+  },
+  {
+   "n": 15,
+   "beat": "Military superiors order Brown and his crew to keep the incredible story classified to protect morale and secrecy.",
+   "claims": [
+    "C8"
+   ],
+   "mood": "eerie",
+   "note": ""
+  },
+  {
+   "n": 16,
+   "beat": "For over forty years, the encounter remains a silent memory as both pilots live their separate post-war lives.",
+   "claims": [
+    "C8",
+    "C9"
+   ],
+   "mood": "eerie",
+   "note": ""
+  },
+  {
+   "n": 17,
+   "beat": "At a pilot reunion in 1986, Charlie Brown finally tells his story publicly and vows to discover the unknown German's identity.",
+   "claims": [
+    "C9"
+   ],
+   "mood": "naive hope",
+   "note": ""
+  },
+  {
+   "n": 18,
+   "beat": "Brown embarks on a four-year search through military archives, reunion rosters, and veteran organizations across continents.",
+   "claims": [
+    "C9"
+   ],
+   "mood": "naive hope",
+   "note": ""
+  },
+  {
+   "n": 19,
+   "beat": "In 1989, Brown publishes a search notice in a German newsletter; Franz Stigler reads it in Canada and writes back.",
+   "claims": [
+    "C9"
+   ],
+   "mood": "warm joy",
+   "note": ""
+  },
+  {
+   "n": 20,
+   "beat": "In 1990, the two veteran pilots meet face to face for the first time since that icy morning in 1943.",
+   "claims": [
+    "C9",
+    "C10"
+   ],
+   "mood": "warm joy",
+   "note": ""
+  },
+  {
+   "n": 21,
+   "beat": "Brown and Stigler form a brotherhood that lasts until their deaths within months of each other in 2008.",
+   "claims": [
+    "C10"
+   ],
+   "mood": "warm joy",
+   "note": ""
+  },
+  {
+   "n": 22,
+   "beat": "Historical archives later show subtle discrepancies between early flight logs and recollections regarding the escort's precise length.",
+   "claims": [
+    "C11"
+   ],
+   "mood": "curious",
+   "note": ""
+  },
+  {
+   "n": 23,
+   "beat": "An honesty beat examines how personal memory and narrative tradition interact with documented wartime records.",
+   "claims": [
+    "C11"
+   ],
+   "mood": "curious",
+   "note": ""
+  },
+  {
+   "n": 24,
+   "beat": "The story concludes by returning to the initial image of mercy high above Bremen, reflecting on humanity amidst war.",
+   "claims": [
+    "C10",
+    "C11"
+   ],
+   "mood": "bittersweet",
+   "note": ""
+  }
+ ]
+}

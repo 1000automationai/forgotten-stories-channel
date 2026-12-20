@@ -1,0 +1,113 @@
+{
+ "claims": [
+  {
+   "id": "C1",
+   "claim": "On December 20, 1943, 2nd Lt. Charles 'Charlie' Brown piloted the B-17F Flying Fortress named 'Ye Olde Pub' on a bombing mission targeting the Fw 190 aircraft production facility in Bremen, Germany.",
+   "source_1": "Adam Makos and Larry Alexander, A Higher Call, Berkley Books, 2013",
+   "source_2": "American Air Museum, 42-3167 Ye Olde Pub archive record",
+   "tier": 1,
+   "status": "Confirmed"
+  },
+  {
+   "id": "C2",
+   "claim": "During the bomb run at 8,320 meters, flak shattered the Plexiglas nose, knocked out the #2 engine, and further damaged the #4 engine, forcing Brown out of formation as a straggler.",
+   "source_1": "Adam Makos and Larry Alexander, A Higher Call, Berkley Books, 2013",
+   "source_2": "Chivalry Today, Chivalry in the Air, May 1, 2004",
+   "tier": 1,
+   "status": "Confirmed"
+  },
+  {
+   "id": "C3",
+   "claim": "The crippled B-17 was attacked by over a dozen German fighters from JG 11 for more than ten minutes, sustaining further damage including to the #3 engine, loss of internal systems, half of its rudder, and the port elevator.",
+   "source_1": "Adam Makos and Larry Alexander, A Higher Call, Berkley Books, 2013",
+   "source_2": "John L. Frisbee, Air Force Magazine, Valor: When an Enemy Was a Friend, January 1, 1997",
+   "tier": 1,
+   "status": "Confirmed"
+  },
+  {
+   "id": "C4",
+   "claim": "Tail gunner Hugh Eckenrode was killed by a direct cannon shell hit, while other crew members including Yelesanko, Blackford, Pechout, and Brown were wounded or injured by extreme cold.",
+   "source_1": "Adam Makos and Larry Alexander, A Higher Call, Berkley Books, 2013",
+   "source_2": "The Miami Herald, Charles L. Brown Obituary, December 7, 2008",
+   "tier": 1,
+   "status": "Confirmed"
+  },
+  {
+   "id": "C5",
+   "claim": "Luftwaffe ace Franz Stigler, then stationed at an airfield on the ground with 22 victories, took off in his Messerschmitt Bf 109 G-6 and intercepted Brown's damaged bomber.",
+   "source_1": "Adam Makos and Larry Alexander, A Higher Call, Berkley Books, 2013",
+   "source_2": "Andrew Mathews, Luftwaffe Aces - Volume 4 S-Z, Red Kite, 2015",
+   "tier": 1,
+   "status": "Confirmed"
+  },
+  {
+   "id": "C6",
+   "claim": "Stigler decided not to shoot down the B-17 after seeing the wounded crew through torn fuselage gaps, recalling his mentor Gustav Rödel's warning: 'If I ever see or hear of you shooting at a man in a parachute, I will shoot you myself.'",
+   "source_1": "Adam Makos and Larry Alexander, A Higher Call, Berkley Books, 2013",
+   "source_2": "John Blake, CNN, Two enemies discover a 'higher call' in battle, March 9, 2013",
+   "tier": 1,
+   "status": "Confirmed"
+  },
+  {
+   "id": "C7",
+   "claim": "Stigler attempted to gesture and mouth for Brown to land at a German airfield or fly to neutral Sweden, but when the crew did not understand, Stigler flew in close formation on the port wing to shield the bomber from anti-aircraft fire until reaching open water, where he saluted and departed.",
+   "source_1": "Adam Makos and Larry Alexander, A Higher Call, Berkley Books, 2013",
+   "source_2": "Chivalry Today, Chivalry in the Air, May 1, 2004",
+   "tier": 1,
+   "status": "Confirmed"
+  },
+  {
+   "id": "C8",
+   "claim": "Brown flew the damaged B-17 250 miles across the North Sea and landed safely at RAF Seething, reporting the encounter to his commanding officers who ordered it kept secret.",
+   "source_1": "Adam Makos and Larry Alexander, A Higher Call, Berkley Books, 2013",
+   "source_2": "Charles L. Brown, Jägerblatt, Suchanzeigen : Wer war des deutsche Jagdflieger?, December 1989",
+   "tier": 1,
+   "status": "Confirmed"
+  },
+  {
+   "id": "C9",
+   "claim": "In 1986, retired Lt. Col. Charlie Brown recalled the story at a reunion event and spent four years searching for the German pilot before writing a letter to Jägerblatt in 1989, leading to Franz Stigler responding 'I was the one.'",
+   "source_1": "Charles L. Brown, Jägerblatt, Suchanzeigen : Wer war des deutsche Jagdflieger?, December 1989",
+   "tier": 2,
+   "status": "Confirmed"
+  },
+  {
+   "id": "C10",
+   "claim": "Charlie Brown and Franz Stigler met in person in 1990 and remained close friends until their deaths within several months of each other in 2008 (Stigler in March, Brown in November).",
+   "source_1": "John Blake, CNN, Two enemies discover a 'higher call' in battle, March 9, 2013",
+   "source_2": "The Miami Herald, Charles L. Brown Obituary, December 7, 2008",
+   "tier": 2,
+   "status": "Confirmed"
+  },
+  {
+   "id": "C11",
+   "claim": "Archival records and historical analysis note inconsistencies between Stigler's account of a lengthy escort across Germany and official archives or Brown's initial recollection of a brief encounter, though the fundamental meeting and subsequent friendship are undisputed.",
+   "source_1": "Charles L. Brown, Jägerblatt, December 1989",
+   "source_2": "Jochen Prien et al., Messerschmitt Bf 109 im Einsatz, Struwe, 1995",
+   "tier": 1,
+   "status": "Disputed"
+  }
+ ],
+ "era_card": {
+  "period": "World War II, December 1943",
+  "place": "Over Bremen, Nazi Germany, and the North Sea toward England",
+  "season": "Winter (outside air temperature -60°C)",
+  "social_class": "Military aircrews and fighter pilots",
+  "technology": "Mid-20th century military aviation, Boeing B-17F Flying Fortress heavy bombers, Messerschmitt Bf 109G-6 fighters, mechanical gun turrets, oxygen systems, and flak defenses."
+ },
+ "big_video_angles": [
+  "The Chivalrous German Ace Who Saved an American Bomber Crew",
+  "Inside the Cockpit: The True Story Behind Sabaton's 'No Bullets Fly'",
+  "The Miraculous 250-Mile Flight of B-17 'Ye Olde Pub'",
+  "World War II's Most Incredible Act of Mercy",
+  "From Mortal Enemies to Best Friends: The Charlie Brown and Franz Stigler Story"
+ ],
+ "our_angle": "Focus strictly on Stigler's agonizing choice inside the cockpit dictated by his mentor's strict rule, the perilous 20-minute escort past flak guns, and the incredible 46-year mystery before the two men finally found each other — exploring both the romantic legend and the historical discrepancies found in archives.",
+ "famous_people_in_story": [
+  "Charlie Brown",
+  "Franz Stigler",
+  "Gustav Rödel",
+  "Hans-Joachim Marseille",
+  "Gerhard Barkhorn"
+ ]
+}
