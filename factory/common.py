@@ -110,14 +110,15 @@ def ask(prompt, system="", images=(), want_json=True, temperature=0.7, kind="wri
     if want_json:
         body["generationConfig"]["responseMimeType"] = "application/json"
     last = ""
-    for model in _models(kind):
-        for attempt in range(3):
+    models = _models(kind)
+    for rnd in range(4):  # up to 4 rounds over all free models; busy models are skipped at once
+        for model in models:
             try:
                 r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                  params={"key": key}, json=body, timeout=300)
+                                  params={"key": key}, json=body, timeout=180)
             except requests.RequestException as e:
-                last = str(e)
-                time.sleep(10)
+                last = f"{model}: {str(e)[:120]}"
+                log(f"[ai] {model} timed out, trying next")
                 continue
             if r.status_code == 200:
                 try:
@@ -129,14 +130,11 @@ def ask(prompt, system="", images=(), want_json=True, temperature=0.7, kind="wri
                 except (KeyError, IndexError, json.JSONDecodeError) as e:
                     last = f"{model}: unreadable answer ({e})"
                     continue
-            last = f"{model}: HTTP {r.status_code} {r.text[:200]}"
-            if r.status_code in (429, 500, 503):
-                if "PerDay" in r.text or "per day" in r.text.lower() or attempt == 2:
-                    break  # this model's free daily allowance is used up -> next model
-                time.sleep(30 * (attempt + 1))
-                continue
-            break
-        log(f"[ai] {model} unavailable, trying next ({last[:120]})")
+            last = f"{model}: HTTP {r.status_code} {r.text[:160]}"
+            log(f"[ai] {model} busy or out of free quota ({r.status_code}), trying next")
+        wait = 45 * (rnd + 1)
+        log(f"[ai] all free models busy; waiting {wait}s (round {rnd + 1}/4)")
+        time.sleep(wait)
     if not images and os.getenv("GROQ_API_KEY"):
         return _groq(prompt, system, want_json, temperature)
     raise RuntimeError(f"All free AI models failed. Last error: {last}")

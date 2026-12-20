@@ -5,13 +5,14 @@ Output: videos/<date>-<slug>/ with script.json, SCRIPT.md, CLAIMS.csv, OWNER-NOT
 """
 import csv
 import datetime as dt
+import os
 import re
 import sys
 
 import requests
 
 from . import moods
-from .common import VIDEOS, ask, log, rulebook, setting, slugify, write_json, USAGE
+from .common import VIDEOS, ask, log, read_json, rulebook, setting, slugify, write_json, USAGE
 
 UA = {"User-Agent": "ForgottenStoriesFactory/1.0 (educational history channel)"}
 WIKI = "https://en.wikipedia.org/w/api.php"
@@ -66,10 +67,12 @@ def plan_story(topic, ledger, notes):
         '"mood":"curious","note":"subscribe ask|comment prompt|"}]}', system=rulebook(), temperature=0.8)
 
 
-def write_scenes(topic, ledger, plan):
-    written = []
+def write_scenes(topic, ledger, plan, cache=None):
+    written = (read_json(cache / "scenes.json") if cache else None) or []
     scenes = plan["scenes"]
     for first in range(0, len(scenes), 6):
+        if first < len(written):
+            continue
         batch = scenes[first:first + 6]
         so_far = " ".join(s["text"] for s in written)[-6000:]
         res = ask(
@@ -83,6 +86,8 @@ def write_scenes(topic, ledger, plan):
             'Return JSON {"scenes":[{"n":1,"text":"","mood":"","claims":["C1"]}]}',
             system=rulebook(), temperature=0.85)
         written += res["scenes"]
+        if cache:
+            write_json(cache / "scenes.json", written)
         log(f"wrote scenes up to {batch[-1]['n']}")
     return written
 
@@ -126,15 +131,25 @@ def copy_check(scenes, research):
 
 def main(topic, notes=""):
     day = dt.date.today().isoformat()
-    folder = VIDEOS / f"{day}-{slugify(topic, 45)}"
+    slug = slugify(topic, 45)
+    earlier = sorted(p for p in VIDEOS.glob(f"*-{slug}") if (p / "progress").exists() and not (p / "script.json").exists())
+    folder = earlier[-1] if earlier else VIDEOS / f"{day}-{slug}"  # an unfinished earlier run continues where it stopped
     folder.mkdir(parents=True, exist_ok=True)
-    research = wiki_sources(topic)
+    if os.getenv("GITHUB_OUTPUT"):  # tell the workflow the folder early, so progress is saved even if a step fails
+        with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+            fh.write(f"folder={folder.name}\n")
+    cache = folder / "progress"
+    cache.mkdir(exist_ok=True)
+    research = read_json(cache / "research.json") or wiki_sources(topic)
     if not research:
         raise SystemExit(f"No research found for '{topic}'. Try a clearer topic name.")
-    ledger = build_ledger(topic, notes, research)
+    write_json(cache / "research.json", research)
+    ledger = read_json(cache / "ledger.json") or build_ledger(topic, notes, research)
+    write_json(cache / "ledger.json", ledger)
     log(len(ledger["claims"]), "usable claims")
-    plan = plan_story(topic, ledger, notes)
-    scenes = write_scenes(topic, ledger, plan)
+    plan = read_json(cache / "plan.json") or plan_story(topic, ledger, notes)
+    write_json(cache / "plan.json", plan)
+    scenes = write_scenes(topic, ledger, plan, cache)
     scenes, crit = review_and_fix(topic, ledger, scenes)
     copied = copy_check(scenes, research)
     if copied:
@@ -173,8 +188,4 @@ def main(topic, notes=""):
 
 
 if __name__ == "__main__":
-    import os
-    f = main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "")
-    if os.getenv("GITHUB_OUTPUT"):
-        with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
-            fh.write(f"folder={f.name}\n")
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "")

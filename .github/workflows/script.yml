@@ -21,7 +21,7 @@ concurrency:
 jobs:
   script:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,15 +47,16 @@ jobs:
           NOTES: ${{ inputs.notes }}
           PYTHONUNBUFFERED: "1"
         run: python -m factory.script "$TOPIC" "$NOTES"
-      - name: Save the script
+      - name: Save the script (or the progress so far)
+        if: always() && steps.s.outputs.folder != ''
         run: |
           git config user.name "factory-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add "videos/${{ steps.s.outputs.folder }}/script.json" "videos/${{ steps.s.outputs.folder }}/SCRIPT.md" \
-                  "videos/${{ steps.s.outputs.folder }}/CLAIMS.csv" "videos/${{ steps.s.outputs.folder }}/OWNER-NOTES.md"
-          git commit -m "Script: ${{ steps.s.outputs.folder }}" && git pull --rebase && git push
+          git add -A "videos/${{ steps.s.outputs.folder }}"
+          git diff --cached --quiet || (git commit -m "Script: ${{ steps.s.outputs.folder }}" && git pull --rebase && git push)
       - name: Audio-only test (voice + music)
         id: a
+        if: steps.s.outcome == 'success'
         continue-on-error: true
         env:
           PYTHONUNBUFFERED: "1"
@@ -75,6 +76,7 @@ jobs:
             --title "Script: $F" --notes "Audio-only test of the script. Read SCRIPT.md, listen, then build." || \
           gh release upload "script-$F" "videos/$F/_work/audio-test.mp3" "videos/$F/SCRIPT.md" --clobber
       - name: Tell the owner
+        if: steps.s.outcome == 'success'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m factory.tell script "${{ steps.s.outputs.folder }}"
