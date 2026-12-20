@@ -8,6 +8,7 @@ import datetime as dt
 import os
 import re
 import sys
+import time
 
 import requests
 
@@ -20,9 +21,16 @@ WIKI = "https://en.wikipedia.org/w/api.php"
 
 # ------------------------------------------------------------------ research
 def _wikitext(title):
-    j = requests.get(WIKI, headers=UA, timeout=60, params={
-        "action": "parse", "page": title, "prop": "wikitext", "format": "json", "redirects": 1}).json()
-    return j.get("parse", {}).get("title", title), j.get("parse", {}).get("wikitext", {}).get("*", "")
+    """One Wikipedia page; polite (pauses between requests) and never crashes the run if Wikipedia says 'slow down'."""
+    for attempt in range(4):
+        time.sleep(1.5 + attempt * 5)
+        try:
+            j = requests.get(WIKI, headers=UA, timeout=60, params={
+                "action": "parse", "page": title, "prop": "wikitext", "format": "json", "redirects": 1}).json()
+            return j.get("parse", {}).get("title", title), j.get("parse", {}).get("wikitext", {}).get("*", "")
+        except (requests.RequestException, ValueError) as e:
+            log(f"wikipedia busy for '{title}' ({str(e)[:60]}), retrying")
+    return title, ""
 
 
 def wiki_sources(topic, pages=3, linked=5, cap=40000):
@@ -54,7 +62,7 @@ def wiki_sources(topic, pages=3, linked=5, cap=40000):
                 if l in titles or l in seen:
                     continue
                 lt, lwt = _wikitext(l)
-                if len(lwt) > 3000 and lt not in seen:
+                if 3000 < len(lwt) < 60000 and lt not in seen:  # >60k chars = broad general topic, not this story
                     seen.add(lt)
                     texts.append(f"=== WIKIPEDIA ARTICLE (linked): {lt} ===\n{lwt[:cap // 2]}")
                     log("research page (linked):", lt, len(lwt), "chars")
