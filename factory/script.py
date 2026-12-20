@@ -74,7 +74,8 @@ def build_ledger(topic, angle, research):
         f"TOPIC: {topic}\nOWNER'S ANGLE/NOTES: {angle or '(none)'}\n\n"
         "From the research below, build the CLAIM LEDGER for a 15–18 minute documentary. Include every fact the "
         "story could use: dates, numbers, names, places, quotes, causes, and every first/only/largest claim, plus "
-        "human details. For EACH claim give the underlying source(s) cited in the article's <ref> tags (author, "
+        "human details (what people did, saw and said, as the sources describe). Aim for 40–70 claims when the research "
+        "allows — a full 15-minute story needs many facts. For EACH claim give the underlying source(s) cited in the article's <ref> tags (author, "
         "title, publisher, year, page/URL) — never cite Wikipedia itself. Tier 1 = academic books, journals, "
         "primary documents, archives, contemporary newspapers; Tier 2 = museums, Britannica, newspapers of record, "
         "history magazines. Status: Confirmed (2 independent Tier 1/2 or 1 primary), Likely (1 source), Disputed "
@@ -189,6 +190,28 @@ def review_and_fix(topic, ledger, scenes):
     return scenes, crit
 
 
+def grounding_check(ledger, scenes):
+    """Every factual sentence must be backed by the claim list; unsupported ones are hedged, corrected or cut."""
+    res = ask(
+        "You are a fact-checker who did not write this script. Compare EVERY sentence with the claim list. List each "
+        "sentence that states a fact (event, number, name, quote, motive, order, detail of a scene) that the claims do "
+        "not support, or that goes beyond them (invented detail, invented motive, invented dialogue). For each give the "
+        "exact sentence and a replacement that either matches a claim, hedges it ('reportedly', 'according to…') if a "
+        "claim partly supports it, or is an empty string to cut it. Atmosphere words (cold, fear) are fine.\n"
+        'Return JSON {"fixes":[{"n":1,"sentence":"exact text","replacement":""}]}\n\n'
+        f"CLAIMS:\n{ledger['claims']}\n\nSCRIPT:\n" + "\n".join(f"[{x['n']}] {x['text']}" for x in scenes),
+        system=rulebook(), temperature=0.1)
+    fixed = 0
+    by_n = {x["n"]: x for x in scenes}
+    for f in res.get("fixes", []):
+        sc = by_n.get(f.get("n"))
+        if sc and f.get("sentence") and f["sentence"] in sc["text"]:
+            sc["text"] = " ".join(sc["text"].replace(f["sentence"], f.get("replacement", "")).split())
+            fixed += 1
+    log(f"grounding check: {fixed} unsupported sentences fixed")
+    return scenes, fixed
+
+
 def copy_check(scenes, research):
     """SOP D2.4: no run of 10+ words may match a source."""
     src = re.sub(r"[^a-z0-9 ]", " ", " ".join(research).lower())
@@ -227,7 +250,9 @@ def main(topic, notes=""):
     scenes = expand_if_short(topic, ledger, plan, scenes)
     write_json(cache / "scenes_expanded.json", scenes)
     scenes, crit = review_and_fix(topic, ledger, scenes)
+    scenes, ungrounded = grounding_check(ledger, scenes)
     crit.setdefault("scores", {})["words_measured"] = _words(scenes)
+    crit["scores"]["unsupported_sentences_fixed"] = ungrounded
     copied = copy_check(scenes, research)
     if copied:
         log("rewording scenes that copy a source:", copied)

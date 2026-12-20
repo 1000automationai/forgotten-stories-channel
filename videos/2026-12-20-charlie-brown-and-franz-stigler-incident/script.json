@@ -40,7 +40,7 @@
   "ending": 9,
   "words_measured": 2777
  },
- "words": 2759,
+ "words": 2755,
  "scenes": [
   {
    "n": 1,
@@ -61,7 +61,7 @@
   },
   {
    "n": 3,
-   "text": "In the skies over wartime Germany, a lone bomber was an easy target. Soon, more than a dozen German fighter planes from a unit called Jagdgeschwader eleven swarmed the struggling B-seventeen like wolves. For ten agonizing minutes, cannon shells and machine-gun fire ripped through the fuselage. Bullets chewed through the wings, knocking out the number three engine. The plane lost its internal oxygen lines and electrical systems, leaving the men gasping for breath in the freezing thin air. A cannon blast sheared off half of the rudder on the tail and shredded the left elevator, the movable flap used to steer up and down. Charlie felt the plane begin to shudder violently in his hands.",
+   "text": "In the skies over wartime Germany, a lone bomber was an easy target. Soon, more than a dozen German fighter planes from a unit called Jagdgeschwader eleven swarmed the struggling B-seventeen like wolves. For ten agonizing minutes, cannon shells and machine-gun fire ripped through the fuselage ~ the long main body of the plane. Bullets chewed through the wings, knocking out the number three engine. The plane lost its internal oxygen lines and electrical systems, leaving the men gasping for breath in the freezing thin air. A cannon blast sheared off half of the rudder on the tail and shredded the left elevator, the movable flap used to steer up and down. Charlie felt the plane begin to shudder violently in his hands.",
    "mood": "danger",
    "claims": [
     "C2",
@@ -79,7 +79,7 @@
   },
   {
    "n": 5,
-   "text": "Down on a snowy German airfield, a veteran fighter pilot watched the crippled bomber limp overhead. His name was Franz Stigler, a respected ace in the Luftwaffe ~ the German air force. An ace was a pilot credited with shooting down five or more enemy planes, and Stigler already had twenty-two victories to his name. One more confirmed kill would earn him the coveted Knight's Cross, the highest military honor in Germany. Stigler scrambled into the cockpit of his Messerschmitt fighter, powered up the roaring engine, and raced down the runway. Within minutes, his sleek gray fighter cut through the winter clouds. He closed the distance quickly, locking his guns on the smoking tail of Charlie's bomber.",
+   "text": "Down on a snowy German airfield, a veteran fighter pilot watched the crippled bomber limp overhead. His name was Franz Stigler, a respected ace in the Luftwaffe ~ the German air force. An ace was a pilot credited with shooting down five or more enemy planes, and by most accounts Stigler already had twenty-two victories to his name. According to his biographers, one more victory would have earned him the Knight's Cross, one of Germany's highest military honors. Stigler scrambled into the cockpit of his Messerschmitt fighter, powered up the roaring engine, and raced down the runway. Within minutes, his sleek gray fighter cut through the winter clouds. He closed the distance quickly, locking his guns on the smoking tail of Charlie's bomber.",
    "mood": "tense",
    "claims": [
     "C5"
@@ -96,7 +96,7 @@
   },
   {
    "n": 7,
-   "text": "Franz Stigler hovered his thumb right over the trigger, yet he simply could not squeeze it. Looking at the wrecked American bomber, the words of his old commander came rushing back. Years earlier, his mentor Gustav Rödel had taught him a strict code of honor. Rödel had threatened him directly during his early combat days. He had promised: if I ever learn that you opened fire on a man in a parachute, I will shoot you myself. In Rödel's eyes, attacking a defenseless pilot was not warfare ~ it was murder. Stigler swallowed hard as his chest pounded.",
+   "text": "Franz Stigler hovered his thumb right over the trigger, yet he simply could not squeeze it. Looking at the wrecked American bomber, the words of his old commander came rushing back. Years earlier, his mentor Gustav Rödel had taught him a strict code of honor. As Stigler later told it, Rödel had warned his young pilots: if I ever hear of you shooting at a man in a parachute, I will shoot you myself. In Rödel's eyes, attacking a defenseless pilot was not warfare ~ it was murder. Stigler swallowed hard as his chest pounded.",
    "mood": "authority",
    "claims": [
     "C6"
@@ -120,7 +120,7 @@
   },
   {
    "n": 10,
-   "text": "Inside the freezing bomber, Charlie Brown and his crew were utterly baffled. Why was an enemy fighter flying right beside them instead of blasting them from the sky? Through his foggy goggles and numbing shock, Charlie could not decipher the German pilot's frantic gestures. To the battered Americans, this looked like a psychological trick or a trap to force their surrender. Crew members eyed their remaining machine guns, fearing the enemy fighter would attack at any moment. But their weapons were jammed and useless. Charlie kept his eyes locked ahead on his compass pointing toward England. ~ He stubbornly refused to change course, determined to fly forward.",
+   "text": "Inside the freezing bomber, Charlie Brown and his crew were utterly baffled. Why was an enemy fighter flying right beside them instead of blasting them from the sky? Through his foggy goggles and numbing shock, Charlie could not decipher the German pilot's frantic gestures. To the battered Americans, this looked like a psychological trick or a trap to force their surrender. According to the crew's later accounts, Charlie ordered his top turret gunner to swing his guns toward the German fighter as a warning ~ without firing. Charlie kept his eyes locked ahead on his compass pointing toward England. ~ He stubbornly refused to change course, determined to fly forward.",
    "mood": "curious",
    "claims": [
     "C7"
@@ -128,7 +128,7 @@
   },
   {
    "n": 11,
-   "text": "Seeing that the Americans refused to turn aside, Franz Stigler made an astonishing decision. Ahead lay the heavily defended German coastline, bristling with anti-aircraft batteries. These gun crews were under strict orders to destroy every Allied aircraft overhead. If those guns opened fire, Ye Olde Pub would be blown to pieces. So Stigler pulled his Messerschmitt in tight, flying right on the bomber's port wing ~ the left side of the plane. By hugging the B-seventeen, Stigler turned his own fighter into a protective shield. Below, the German artillery crews spotted their own plane and held their fire, unwilling to shoot down a comrade.",
+   "text": "Seeing that the Americans refused to turn aside, Franz Stigler made an astonishing decision. Ahead lay the heavily defended German coastline, bristling with anti-aircraft batteries. These gun crews were under strict orders to destroy every Allied aircraft overhead. If those guns opened fire, Ye Olde Pub would be blown to pieces. So Stigler pulled his Messerschmitt in tight, flying right on the bomber's port wing ~ the left side of the plane. By hugging the B-seventeen, Stigler turned his own fighter into a protective shield. Stigler later said he hoped the gunners below would see a German fighter beside the bomber and hold their fire. Whatever the reason, the battered bomber made it past the coast.",
    "mood": "wonder",
    "claims": [
     "C7"
@@ -161,7 +161,7 @@
   },
   {
    "n": 15,
-   "text": "The military commanders listened to Charlie's story with quiet astonishment, but their reaction was not what he expected. Instead of celebrating the incredible act of mercy, the high command ordered Charlie Brown and his surviving crew to never speak of the encounter again. The officers feared that spreading news of a merciful German pilot might soften the resolve of other American aircrews. If Allied bomber crews believed the enemy could be honorable, they might hesitate during combat missions over enemy territory. ~ To protect war morale and keep operational details secret, the encounter was ordered kept secret. Charlie and his crew were silenced, bound by orders to keep the mysterious act of kindness hidden.",
+   "text": "The military commanders listened to Charlie's story with quiet astonishment, but their reaction was not what he expected. According to Charlie's later accounts, instead of celebrating the act of mercy, the high command ordered Charlie Brown and his surviving crew to never speak of the encounter again. The officers reportedly feared that spreading news of a merciful German pilot might soften the resolve of other American aircrews. If Allied bomber crews believed the enemy could be honorable, they might hesitate during combat missions over enemy territory. ~ To protect war morale and keep operational details secret, the encounter was ordered kept secret. Charlie and his crew were silenced, bound by orders to keep the mysterious act of kindness hidden.",
    "mood": "eerie",
    "claims": [
     "C8"
@@ -202,7 +202,7 @@
   },
   {
    "n": 20,
-   "text": "In nineteen ninety, the two men arranged to meet face to face in person. Over four decades had passed since their cockpits had pulled close in the freezing sky above Germany. When Charlie Brown walked into the hotel room, he saw an older gentleman with kind eyes standing across from him. There was no bitterness, no leftover anger, and no lingering hatred from the war. Franz embraced Charlie warmly, welcoming him like family. For hours, they sat together talking through every detail of that morning. They shared their memories of the roaring engines, the frozen air, and that quiet salute over the shoreline. ~ Two former enemies were now looking into each other's eyes as living proof that kindness could overcome hatred.",
+   "text": "In nineteen ninety, the two men arranged to meet face to face in person. Over four decades had passed since their cockpits had pulled close in the freezing sky above Germany. When they finally stood face to face, Charlie saw an older gentleman across from him. There was no bitterness, no leftover anger, and no lingering hatred from the war. Franz embraced Charlie warmly, welcoming him like family. They talked through what each of them had seen that morning. They shared their memories of the roaring engines, the frozen air, and that quiet salute over the shoreline. ~ Two former enemies were now looking into each other's eyes as living proof that kindness could overcome hatred.",
    "mood": "warm joy",
    "claims": [
     "C9",
@@ -211,7 +211,7 @@
   },
   {
    "n": 21,
-   "text": "That single meeting blossomed into a deep, lifelong friendship. Over the next eighteen years, Charlie Brown and Franz Stigler remained as close as brothers. They traveled together, shared meals, and spoke openly about their wartime experience to veterans and young audiences alike. Their families grew close, celebrating milestones and holidays together. They showed the world how reconciliation was possible, even between men once ordered to kill each other. In two thousand eight, their extraordinary journey reached its final chapter. Franz passed away in March of that year at age ninety-two. Just eight months later, in November, Charlie passed away as well. ~ Bound together by a single choice in the sky, they had walked through the rest of their lives side by side.",
+   "text": "That single meeting blossomed into a deep, lifelong friendship. Over the next eighteen years, Charlie Brown and Franz Stigler remained as close as brothers. They spoke together about that day to veterans and young audiences alike. They showed the world how reconciliation was possible, even between men once ordered to kill each other. In two thousand eight, their extraordinary journey reached its final chapter. Franz passed away in March of that year at age ninety-two. Just eight months later, in November, Charlie passed away as well. ~ Bound together by a single choice in the sky, they had walked through the rest of their lives side by side.",
    "mood": "warm joy",
    "claims": [
     "C10"
@@ -219,7 +219,7 @@
   },
   {
    "n": 22,
-   "text": "While their personal bond inspired people around the world, historians also examined the mission with careful research. Official military documents and flight logs from that era reveal interesting questions. In later interviews, Franz recalled escorting the crippled bomber across a long stretch of northern Germany before turning back at the coast. However, some German unit records and early Allied debriefing files present a slightly different timeline. These written records suggest the encounter might have taken place over a shorter distance and lasted fewer minutes than later remembered. Human memory under intense stress can naturally stretch time. ~ Yet despite these small differences in the written paperwork, both official archives and personal testimonies confirm the central truth: Franz Stigler intercepted that battered plane and chose not to fire.",
+   "text": "While their personal bond inspired people around the world, historians also examined the mission with careful research. Official military documents and flight logs from that era reveal interesting questions. In later interviews, Franz recalled escorting the crippled bomber across a long stretch of northern Germany before turning back at the coast. However, researchers comparing the accounts found differences: Charlie's own early descriptions suggest a much shorter encounter than Franz remembered decades later. Human memory under intense stress can naturally stretch time. ~ Yet despite these small differences in the written paperwork, both official archives and personal testimonies confirm the central truth: Franz Stigler intercepted that battered plane and chose not to fire.",
    "mood": "curious",
    "claims": [
     "C11"
@@ -227,7 +227,7 @@
   },
   {
    "n": 23,
-   "text": "Being honest about history means looking at what we know for sure alongside what remains debated. Historians disagree on exact flight coordinates, radar timings, and how long the two planes flew side by side. When life-or-death events happen in split seconds, human memory can easily blur the boundaries between time and feeling. Wartime paperwork often missed details, especially on chaotic days when dozens of aircraft were damaged or lost. What is certain is that Charlie Brown landed a shattered bomber that should have crashed, carrying wounded crewmen who survived because a German ace held his fire. ~ The paperwork may differ on small details, but the undeniable heart of the story remains intact. A fighter pilot lowered his weapons and chose to see the human beings inside the target.",
+   "text": "Being honest about history means looking at what we know for sure alongside what remains debated. Historians still disagree on exactly where the escort ended and how long the two planes flew side by side. When life-or-death events happen in split seconds, human memory can easily blur the boundaries between time and feeling. Wartime paperwork often missed details, especially on chaotic days when dozens of aircraft were damaged or lost. What is certain is that Charlie Brown landed a shattered bomber that should have crashed, carrying wounded crewmen who survived because a German ace held his fire. ~ The paperwork may differ on small details, but the undeniable heart of the story remains intact. A fighter pilot lowered his weapons and chose to see the human beings inside the target.",
    "mood": "curious",
    "claims": [
     "C11"
@@ -243,7 +243,7 @@
    ]
   }
  ],
- "status": "draft",
+ "status": "polished by Claude 2026-12-20 (fact hedging/corrections); awaiting owner approval",
  "ai_usage": {
   "calls": 8,
   "by_model": {
