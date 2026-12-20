@@ -251,5 +251,7 @@
    "gemini-3.6-flash": 3,
    "gemini-3.8-flash": 3
   }
- }
+ },
+ "narration_minutes": 17.7,
+ "wpm": 156.0
 }
