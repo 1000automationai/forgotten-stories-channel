@@ -19,17 +19,45 @@ WIKI = "https://en.wikipedia.org/w/api.php"
 
 
 # ------------------------------------------------------------------ research
-def wiki_sources(topic, pages=3, cap=45000):
-    """Wikipedia is only used to FIND sources (Tier 3): we pass its wikitext so the cited books/archives come along."""
+def _wikitext(title):
+    j = requests.get(WIKI, headers=UA, timeout=60, params={
+        "action": "parse", "page": title, "prop": "wikitext", "format": "json", "redirects": 1}).json()
+    return j.get("parse", {}).get("title", title), j.get("parse", {}).get("wikitext", {}).get("*", "")
+
+
+def wiki_sources(topic, pages=3, linked=5, cap=40000):
+    """Wikipedia is only used to FIND sources (Tier 3): we pass its wikitext so the cited books/archives come along.
+    Reads the top search hits plus the pages the main article links to most (the people, units, places in the story)."""
     hits = requests.get(WIKI, headers=UA, timeout=30, params={
         "action": "query", "list": "search", "srsearch": topic, "srlimit": pages, "format": "json"}).json()
-    texts = []
-    for h in hits.get("query", {}).get("search", []):
-        j = requests.get(WIKI, headers=UA, timeout=60, params={
-            "action": "parse", "page": h["title"], "prop": "wikitext", "format": "json", "redirects": 1}).json()
-        wt = j.get("parse", {}).get("wikitext", {}).get("*", "")
-        texts.append(f"=== WIKIPEDIA ARTICLE: {h['title']} ===\n{wt[:cap]}")
-        log("research page:", h["title"], len(wt), "chars")
+    texts, seen = [], set()
+    titles = [h["title"] for h in hits.get("query", {}).get("search", [])]
+    for i, t in enumerate(titles):
+        title, wt = _wikitext(t)
+        if not wt or title in seen:
+            continue
+        seen.add(title)
+        texts.append(f"=== WIKIPEDIA ARTICLE: {title} ===\n{wt[:cap]}")
+        log("research page:", title, len(wt), "chars")
+        if i == 0:  # follow the main article's most-mentioned links
+            body = re.sub(r"<ref[^>]*>.*?</ref>", "", wt, flags=re.S)
+            links = re.findall(r"\[\[([^\]|#]+)", body)
+            counts = {}
+            for l in links:
+                l = l.strip()
+                if ":" in l or re.fullmatch(r"[0-9 ]+|[A-Z][a-z]+ \d+", l):
+                    continue
+                counts[l] = counts.get(l, 0) + 1
+            for l, _ in sorted(counts.items(), key=lambda x: -x[1])[:linked * 2]:
+                if len([t for t in texts]) >= pages + linked:
+                    break
+                if l in titles or l in seen:
+                    continue
+                lt, lwt = _wikitext(l)
+                if len(lwt) > 3000 and lt not in seen:
+                    seen.add(lt)
+                    texts.append(f"=== WIKIPEDIA ARTICLE (linked): {lt} ===\n{lwt[:cap // 2]}")
+                    log("research page (linked):", lt, len(lwt), "chars")
     return texts
 
 
@@ -81,7 +109,11 @@ def write_scenes(topic, ledger, plan, cache=None):
             f"STORY SO FAR (end):\n{so_far or '(this is the start)'}\n\n"
             f"Write the narration for scenes {batch[0]['n']}–{batch[-1]['n']} only. Follow every storytelling rule: "
             "simple words a 15-year-old understands, short sentences, natural flow, no template phrases, no numbered "
-            "clues, numbers spelled out, '~' for a dramatic pause. Use ONLY facts from the claims; hedge Likely, "
+            "clues, numbers spelled out, '~' for a dramatic pause. EVERY scene must be 100–130 words: add real detail from "
+            "the claims, human moments and short explanations, never filler. Explain every special word (military, technical, "
+            "foreign, place) in plain words the first time it appears ('flak — exploding shells fired up from the ground'). "
+            "Use one unit system (feet and miles). Put the subscribe ask and the comment prompt at calm moments, never "
+            "during peak tension. Use ONLY facts from the claims; hedge Likely, "
             "show both sides of Disputed, mark Belief as belief. No invented quotes.\n"
             'Return JSON {"scenes":[{"n":1,"text":"","mood":"","claims":["C1"]}]}',
             system=rulebook(), temperature=0.85)
@@ -92,13 +124,47 @@ def write_scenes(topic, ledger, plan, cache=None):
     return written
 
 
+def _words(scenes):
+    return sum(len(x["text"].split()) for x in scenes)
+
+
+def expand_if_short(topic, ledger, plan, scenes, rounds=2):
+    """Hard length rule (coded, not left to the AI's opinion): under MIN_WORDS -> expand with real facts, never filler."""
+    target, minimum = int(setting("TARGET_WORDS", "2600")), int(setting("MIN_WORDS", "1900"))
+    for r in range(rounds):
+        n = _words(scenes)
+        if n >= minimum:
+            break
+        used = {c for x in scenes for c in (x.get("claims") or [])}
+        unused = [c for c in ledger["claims"] if c["id"] not in used]
+        log(f"script is {n} words (minimum {minimum}) -> expanding, round {r + 1}")
+        res = ask(
+            f"TOPIC: {topic}\nSTORY SHAPE: {plan.get('shape')}\nThe script below is only {n} words; it must reach about "
+            f"{target} words. Rewrite it as the FULL script: keep the story, order and voice, but deepen every scene with "
+            "the UNUSED CLAIMS first, then more detail from the used claims, plain explanations of special words, the human "
+            "side (what people saw, felt, feared — only as sources describe), and the stakes of each moment. You may add "
+            "new scenes where the story has a gap. Every sentence must still come from the claims; no padding, no "
+            "repetition, no invented quotes. Each scene 100–130 words.\n"
+            'Return JSON {"scenes":[{"n":1,"text":"","mood":"","claims":["C1"]}]}\n\n'
+            f"UNUSED CLAIMS:\n{unused}\n\nALL CLAIMS:\n{ledger['claims']}\n\nSCRIPT:\n"
+            + "\n".join(f"[{x['n']}|{x['mood']}] {x['text']}" for x in scenes),
+            system=rulebook(), temperature=0.7, max_tokens=24000)
+        new = res.get("scenes") or []
+        if _words(new) > n:
+            scenes = [dict(x, n=i + 1) for i, x in enumerate(new)]
+    return scenes
+
+
 def review_and_fix(topic, ledger, scenes):
     text = "\n".join(f"[{s['n']}|{s['mood']}] {s['text']}" for s in scenes)
     crit = ask(
         f"You are a strict, independent editor who did not write this. Check this documentary script about {topic} "
         "against the rulebook. Flag every scene that: a 15-year-old would not follow; sounds like a template or "
         "checklist; states a fact not in the claims or without the needed hedge; drags (no turn for 90 s); has a "
-        "weak hook (scene 1) or weak ending; contains gore or sensational wording. Score the script 0-10 on: hook, "
+        "weak hook (scene 1) or weak ending; contains gore or sensational wording; uses a special word (military, "
+        "technical, foreign) without a plain explanation the first time; mixes units; puts the subscribe ask or comment "
+        "prompt in a tense moment; states a Likely claim without a hedge; ends on a preachy line instead of echoing the "
+        "opening image. Score the script 0-10 on: hook, "
         "clarity, flow, accuracy, ending.\n"
         'Return JSON {"scores":{"hook":0,"clarity":0,"flow":0,"accuracy":0,"ending":0},'
         '"fixes":[{"n":1,"problem":"","instruction":""}]}\n\n'
@@ -150,7 +216,10 @@ def main(topic, notes=""):
     plan = read_json(cache / "plan.json") or plan_story(topic, ledger, notes)
     write_json(cache / "plan.json", plan)
     scenes = write_scenes(topic, ledger, plan, cache)
+    scenes = expand_if_short(topic, ledger, plan, scenes)
+    write_json(cache / "scenes_expanded.json", scenes)
     scenes, crit = review_and_fix(topic, ledger, scenes)
+    crit.setdefault("scores", {})["words_measured"] = _words(scenes)
     copied = copy_check(scenes, research)
     if copied:
         log("rewording scenes that copy a source:", copied)
