@@ -70,16 +70,40 @@ def main(name, mode="full"):
         spec = visuals.build_modal_spec(view, script, max_st, max(0, max_cl))
     report["modal_estimate_usd"] = visuals.estimate_cost(spec)
     report["ai_stills"], report["ai_clips"] = len(spec["shots"]), sum(1 for s in spec["shots"] if s.get("motion"))
+    modal_ok = True
     if spec["shots"]:
         if read_json(work / "modal_done.json") != _hash(spec):
-            visuals.run_modal(spec, folder)
-            write_json(work / "modal_done.json", _hash(spec))
-        visuals.attach_ai(view, folder)
+            try:
+                visuals.run_modal(spec, folder)
+                write_json(work / "modal_done.json", _hash(spec))
+            except RuntimeError as e:  # e.g. Modal's free monthly credit is used up: real archive pictures instead
+                modal_ok = False
+                log("AI pictures unavailable, using archive pictures:", e)
+                report["ai_pictures"] = "skipped: " + (work / "modal_log.txt").read_text()[-300:].strip()
+                visuals.ai_to_archive(view, script, folder, credits)
+        if modal_ok:
+            visuals.attach_ai(view, folder)
 
     # 4. picture check; one cheap re-try round for failed AI pictures (stills only)
     flags = visuals.check_pictures(view, folder, script)
     by_id = {s["id"]: s for s in view["shots"]}
     retry = []
+    if not modal_ok:  # no AI re-tries possible: drop flagged pictures, reuse the nearest good one as a crop
+        bad = {by_id[f["id"]].get("file") for f in flags if f.get("id") in by_id}
+        bad.discard(None)
+        good = None
+        for s in view["shots"]:
+            if s.get("file") and s["file"] not in bad and s.get("kind") != "clip":
+                good = s
+            elif s.get("file") in bad:
+                if good:
+                    s.update(type="archive", file=good["file"], label=good.get("label", "ARCHIVE"),
+                             credit=good.get("credit"), crop=good.get("crop", 0) + 1)
+                else:
+                    s.pop("file", None)
+                    s.update(type="card", kind="text", title=s["words"][:48], sub="")
+        report["pictures_replaced"] = len(bad)
+        flags = []
     for f in flags:
         s = by_id.get(f.get("id"))
         if not s:
@@ -91,7 +115,7 @@ def main(name, mode="full"):
             s["prompt"] = f"{s.get('prompt', '')} (Avoid this problem: {f.get('reason', '')})"
             retry.append(s)
     report["picture_flags"] = len(flags)
-    if retry and mode == "full":
+    if retry and mode == "full" and modal_ok:
         rspec = visuals.build_modal_spec({"characters": plan["characters"], "shots": retry}, script, 15, 0)
         for k, s in enumerate(rspec["shots"]):
             s["seed"] += 777 + k

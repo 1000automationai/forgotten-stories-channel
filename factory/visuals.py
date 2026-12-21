@@ -288,3 +288,49 @@ def check_pictures(plan, folder, script):
             images=[sheet], kind="check", temperature=0.1)
         bad += res.get("flags", [])
     return bad
+
+
+# ------------------------------------------------------------------ no Modal credit: archive pictures instead
+def ai_to_archive(plan, script, folder, credits):
+    """Used when Modal can't make AI pictures (e.g. the free monthly credit is used up).
+    Every AI shot becomes a real archive picture (Wikimedia Commons, free licences only). Shots with no match reuse
+    the nearest archive picture as a different crop, so every line still has a moving picture; text cards are the
+    last resort."""
+    ai = [s for s in plan["shots"] if s["type"] == "ai"]
+    if not ai:
+        return 0
+    era = script.get("era_card")
+    queries = {}
+    for k in range(0, len(ai), 60):
+        batch = ai[k:k + 60]
+        listing = "\n".join(f"{s['id']} | {s['words'][:160]} | {str(s.get('prompt', ''))[:200]}" for s in batch)
+        res = ask(
+            f"ERA CARD: {era}\nThere is no budget for AI pictures in this video. For each shot below (id | sentence "
+            "spoken | the picture we wanted), give a 2-5 word Wikimedia Commons search that will find a REAL "
+            "historical photo, painting, map or document showing the same thing or the closest real equivalent "
+            "(e.g. the aircraft type, the place, the unit, a period photo of the same kind of scene). Never search for "
+            "photos of a specific famous person's face. Ad-safe: no bodies or gore.\n"
+            'Return JSON {"q":{"s001":"B-17 Flying Fortress formation", ...}}\n\n' + listing,
+            kind="check", temperature=0.2)
+        queries.update(res.get("q") or {})
+    for s in ai:
+        s.update(type="archive", query=queries.get(s["id"]) or s["words"][:60], fallback_ai="")
+        s.pop("same_as", None)
+        s.pop("motion", None)
+    credits += fetch_archive(ai, folder)
+    # anything still without a picture: reuse the nearest real picture as a new crop
+    last = None
+    missing = 0
+    for s in plan["shots"]:
+        if s.get("file") and s["type"] == "archive":
+            last = s
+            continue
+        if s["type"] == "ai" and not s.get("file"):
+            missing += 1
+            if last:
+                s.update(type="archive", file=last["file"], label=last.get("label", "ARCHIVE"),
+                         credit=last.get("credit"), crop=last.get("crop", 0) + 1 + missing % 3)
+            else:
+                s.update(type="card", kind="text", title=s["words"][:48], sub="")
+    log(f"no AI pictures: {len(ai)} shots switched to archive pictures, {missing} reuse a nearby picture")
+    return len(ai)
