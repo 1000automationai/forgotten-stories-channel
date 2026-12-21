@@ -13,7 +13,7 @@ from PIL import Image
 from . import moods
 from .common import ROOT, ask, log, rulebook, setting
 
-UA = {"User-Agent": "ForgottenStoriesFactory/1.0 (educational history channel)"}
+UA = {"User-Agent": "ForgottenStoriesFactory/1.1 (https://github.com/1000automationai/forgotten-stories-channel; educational history channel) python-requests"}
 COMMONS = "https://commons.wikimedia.org/w/api.php"
 OK_LICENCE = re.compile(r"(public domain|^pd|cc0|cc[- ]by(-sa)?[- ]?\d|cc[- ]by(-sa)?$|no restrictions)", re.I)
 BAD_LICENCE = re.compile(r"(nc|nd|non-?commercial|no ?deriv|fair use|copyrighted)", re.I)
@@ -97,13 +97,20 @@ def plan_shots(script, sents):
 
 # ------------------------------------------------------------------ archive (Wikimedia Commons)
 def commons_search(query, n=6):
-    try:
-        j = requests.get(COMMONS, headers=UA, timeout=40, params={
-            "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrsearch": query,
-            "gsrlimit": n, "prop": "imageinfo", "iiprop": "url|extmetadata|size|mime", "iiurlwidth": 1920}).json()
-    except Exception as e:
-        log("commons search failed", query, e)
-        return []
+    j = {}
+    for attempt in range(4):
+        try:
+            r = requests.get(COMMONS, headers=UA, timeout=40, params={
+                "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrsearch": query,
+                "gsrlimit": n, "prop": "imageinfo", "iiprop": "url|extmetadata|size|mime", "iiurlwidth": 1920,
+                "maxlag": 5})
+            if r.status_code == 200 and "error" not in r.text[:200]:
+                j = r.json()
+                break
+            log(f"commons search {r.status_code} for '{query}': {r.text[:200]!r} (retrying)")
+        except Exception as e:
+            log("commons search failed", query, e)
+        time.sleep(3 * (attempt + 1))
     found = []
     for p in (j.get("query", {}).get("pages", {}) or {}).values():
         ii = (p.get("imageinfo") or [{}])[0]
@@ -139,7 +146,13 @@ def fetch_archive(shots, folder):
         path = adir / (re.sub(r"[^A-Za-z0-9]+", "_", pick["title"])[:60] + ".jpg")
         if not path.exists():
             try:
-                data = requests.get(pick["url"], headers=UA, timeout=60).content
+                for attempt in range(3):
+                    rr = requests.get(pick["url"], headers=UA, timeout=60)
+                    if rr.status_code == 200:
+                        break
+                    log(f"download {rr.status_code} {pick['url'][:90]} (retrying)")
+                    time.sleep(4 * (attempt + 1))
+                data = rr.content
                 Image.open(__import__("io").BytesIO(data)).convert("RGB").save(path, quality=92)
             except Exception as e:
                 log("download failed", pick["url"], e)
@@ -319,7 +332,8 @@ def ai_to_archive(plan, script, folder, credits):
         s.pop("motion", None)
     credits += fetch_archive(ai, folder)
     # anything still without a picture: reuse the nearest real picture as a new crop
-    last = None
+    real = [s for s in plan["shots"] if s.get("file") and s["type"] == "archive"]
+    last = real[0] if real else None
     missing = 0
     for s in plan["shots"]:
         if s.get("file") and s["type"] == "archive":
