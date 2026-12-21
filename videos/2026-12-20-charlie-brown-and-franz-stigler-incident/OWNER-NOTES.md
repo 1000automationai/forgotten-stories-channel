@@ -4,3 +4,4 @@
 - (script approval, look/voice choices and final OK are added here)
 - 2026-12-20: Claude polish — corrected unsupported details (gunner warning instead of 'jammed guns'), hedged reported facts (Knight's Cross, Rödel's warning, coastal guns, order of silence), removed embellished reunion details, explained 'fuselage'.
 - 2026-12-21: build 'preview' started by the owner, script approved = yes
+- 2026-12-21: build 'preview' started by the owner, script approved = yes
