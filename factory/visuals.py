@@ -157,7 +157,7 @@ def commons_search(query, n=6):
     return found
 
 
-def fetch_archive(shots, folder):
+def fetch_archive(shots, folder, era_end=None):
     adir = folder / "archive"
     adir.mkdir(exist_ok=True)
     cache, credits = {}, []
@@ -190,8 +190,11 @@ def fetch_archive(shots, folder):
                 continue
             credits.append(pick)
         year = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", pick["date"] or pick["title"])
-        sh.update(file=str(path.relative_to(folder)), label=f"ARCHIVE · {year.group(1)}" if year else "ARCHIVE",
-                  credit=pick)
+        if year and era_end and int(year.group(1)) > era_end + 5:
+            label = f"MODERN PHOTO · {year.group(1)}"  # e.g. a preserved aircraft today: never pass it off as archive
+        else:
+            label = f"ARCHIVE · {year.group(1)}" if year else "PICTURE"
+        sh.update(file=str(path.relative_to(folder)), label=label, credit=pick)
     return credits
 
 
@@ -334,6 +337,12 @@ def check_pictures(plan, folder, script):
 
 
 # ------------------------------------------------------------------ no Modal credit: archive pictures instead
+def era_end_year(script):
+    """Last year of the story's period (from the era card), used to label later photos as MODERN PHOTO."""
+    ys = [int(y) for y in re.findall(r"\b(1[0-9]\d\d|20\d\d)\b", str((script.get("era_card") or {}).get("period", "")))]
+    return max(ys) if ys else None
+
+
 def ai_to_archive(plan, script, folder, credits):
     """Used when Modal can't make AI pictures (e.g. the free monthly credit is used up).
     Every AI shot becomes a real archive picture (Wikimedia Commons, free licences only). Shots with no match reuse
@@ -360,7 +369,7 @@ def ai_to_archive(plan, script, folder, credits):
         s.update(type="archive", query=queries.get(s["id"]) or s["words"][:60], fallback_ai="")
         s.pop("same_as", None)
         s.pop("motion", None)
-    credits += fetch_archive(ai, folder)
+    credits += fetch_archive(ai, folder, era_end_year(script))
     # anything still without a picture: reuse the nearest real picture as a new crop
     real = [s for s in plan["shots"] if s.get("file") and s["type"] == "archive"]
     last = real[0] if real else None

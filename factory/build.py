@@ -59,7 +59,7 @@ def main(name, mode="full"):
                                     "shots": [s for s in plan["shots"] if s["end"] > window[0] and s["start"] < window[1]]}
 
     # 3. archive pictures (free licences only) and AI recreations on Modal (cost-capped)
-    credits = visuals.fetch_archive(view["shots"], folder)
+    credits = visuals.fetch_archive(view["shots"], folder, visuals.era_end_year(script))
     max_st, max_cl = int(setting("MAX_AI_STILLS", "45")), int(setting("MAX_AI_CLIPS", "12"))
     spec = visuals.build_modal_spec(view, script, max_st, max_cl)
     limit = float(setting("MAX_MODAL_DOLLARS", "4"))
