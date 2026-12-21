@@ -95,10 +95,38 @@ def plan_shots(script, sents):
     return {"characters": chars, "shots": shots}
 
 
-# ------------------------------------------------------------------ archive (Wikimedia Commons)
+# ------------------------------------------------------------------ archive (Wikimedia Commons, Openverse backup)
+OPENVERSE = "https://api.openverse.org/v1/images/"
+OV_LICENCE = {"cc0": "CC0", "pdm": "Public domain", "by": "CC BY", "by-sa": "CC BY-SA"}
+
+
+def openverse_search(query, n=6):
+    """Backup when Wikimedia's search is busy: Openverse (open-licence image search, includes Wikimedia Commons and
+    museum/government collections). Only licences that allow commercial use AND edits (CC0, public domain, BY, BY-SA)."""
+    try:
+        r = requests.get(OPENVERSE, headers=UA, timeout=40, params={
+            "q": query, "license": "cc0,pdm,by,by-sa", "page_size": n, "mature": "false"})
+        if r.status_code != 200:
+            log(f"openverse {r.status_code} for '{query}'")
+            return []
+        res = r.json().get("results", [])
+    except Exception as e:
+        log("openverse failed", query, e)
+        return []
+    found = []
+    for x in res:
+        lic = OV_LICENCE.get((x.get("license") or "").lower())
+        if not lic or (x.get("width") or 0) < 700 or not x.get("url"):
+            continue
+        ver = x.get("license_version") or ""
+        found.append({"url": x["url"], "page": x.get("foreign_landing_url"), "licence": f"{lic} {ver}".strip(),
+                      "artist": (x.get("creator") or "")[:80], "date": "", "title": (x.get("title") or query)[:80]})
+    log(f"openverse: {len(found)} for '{query}'")
+    return found
+
 def commons_search(query, n=6):
     j = {}
-    for attempt in range(4):
+    for attempt in range(6):
         try:
             r = requests.get(COMMONS, headers=UA, timeout=40, params={
                 "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrsearch": query,
@@ -110,7 +138,9 @@ def commons_search(query, n=6):
             log(f"commons search {r.status_code} for '{query}': {r.text[:200]!r} (retrying)")
         except Exception as e:
             log("commons search failed", query, e)
-        time.sleep(3 * (attempt + 1))
+        time.sleep(min(30, 5 * (attempt + 1)))
+    if not j:
+        return openverse_search(query, n)
     found = []
     for p in (j.get("query", {}).get("pages", {}) or {}).values():
         ii = (p.get("imageinfo") or [{}])[0]
@@ -137,7 +167,7 @@ def fetch_archive(shots, folder):
         q = sh.get("query", "")
         if q not in cache:
             cache[q] = commons_search(q)
-            time.sleep(0.5)
+            time.sleep(1.5)
         cands = cache[q]
         pick = cands[sh.get("crop", 0) % len(cands)] if cands else None
         if not pick:
