@@ -43,7 +43,7 @@
  "scenes": [
   {
    "n": 1,
-   "text": "Twelve-year-old Fritz Vincken pressed his hands against the rough wooden walls of a tiny cabin, feeling the wood shudder under his palms. Outside, heavy artillery — massive long-range cannons — boomed across the frozen hills. For eight straight days, those relentless blasts had rattled the forest, shaking heavy white clumps of snow loose from the spruce roof above his head. It was the evening of December twenty-fourth, nineteen forty-four, deep inside Europe's deadliest winter battle. How did a terrified mother and her twelve-year-old son convince seven armed enemies to lay down their rifles in this storm? Fritz held his breath in the freezing dark, waiting for the guns to stop. ~",
+   "text": "Twelve-year-old Fritz Vincken pressed his hands against the rough wooden walls of a tiny cabin, feeling the wood shudder under his palms. Outside, heavy artillery — massive long-range cannons — boomed across the frozen hills. For eight straight days, those relentless blasts had rattled the forest, shaking heavy white clumps of snow loose from the spruce roof above his head. It was the evening of December twenty-fourth, nineteen forty-four, in the middle of one of the biggest battles of the war. How did a terrified mother and her twelve-year-old son convince seven armed enemies to lay down their rifles in this storm? Fritz held his breath in the freezing dark, waiting for the guns to stop. ~",
    "mood": "misery",
    "claims": [
     "C2",
@@ -129,7 +129,7 @@
   },
   {
    "n": 10,
-   "text": "Elisabeth laid down a strict rule for everyone inside and outside the cabin. She ordered every single man to surrender his weapons before stepping one foot inside. The German soldiers obeyed, stacking their rifles outside on the woodpile. Indoors, Elisabeth gathered up the Americans' guns herself, locking the weapons away safely out of reach.",
+   "text": "Elisabeth laid down a strict rule for everyone inside and outside the cabin. She ordered every single man to surrender his weapons before stepping one foot inside. The German soldiers obeyed, stacking their rifles outside on the woodpile. Indoors, Elisabeth gathered up the Americans' guns herself, setting the weapons aside, out of reach.",
    "mood": "authority",
    "claims": [
     "C23",
@@ -138,7 +138,7 @@
   },
   {
    "n": 11,
-   "text": "Seven armed combatants from opposing sides of the bloodiest battle in Western Europe now sat shoulder to shoulder. They gathered around the tiny wooden table in utter, nerve-wracking silence. The air was thick with mistrust. These young men had been trying to kill each other just hours before across the frozen hills.",
+   "text": "Seven soldiers from opposite sides of a huge battle now sat shoulder to shoulder. They gathered around the tiny wooden table in utter, nerve-wracking silence. The air was thick with mistrust. These young men had been trying to kill each other just hours before across the frozen hills.",
    "mood": "tense",
    "claims": [
     "C1",
@@ -192,7 +192,7 @@
   },
   {
    "n": 17,
-   "text": "Once more, the German corporal stepped up to help his enemies survive. As Fritz recalled, the corporal spread a map across the table and studied the route with the Americans. He pointed out where German troops had retaken positions during their counteroffensive — a major push to win back lost ground. Warning the lost soldiers away from those dangerous areas, he showed them how to avoid the fighting. ~ Then, before anyone left, the corporal gave his own military pocket compass to the American soldiers so they could guide themselves back to their lines. That gift was vital in a snow-covered forest. Decades later, that very compass would help prove this truce truly happened.",
+   "text": "Once more, the German corporal stepped up to help his enemies survive. As Fritz recalled, the corporal spread a map across the table and studied the route with the Americans. He pointed out where German troops had retaken positions during their counteroffensive — a major push to win back lost ground. Warning the lost soldiers away from those dangerous areas, he showed them how to avoid the fighting. ~ Then, before anyone left, the corporal gave his own military pocket compass to the American soldiers so they could guide themselves back to their lines. That gift was vital in a snow-covered forest. Decades later, that very compass would help confirm Fritz's story.",
    "mood": "warm joy",
    "claims": [
     "C33",
@@ -210,7 +210,7 @@
   },
   {
    "n": 19,
-   "text": "After the war ended, Fritz Vincken moved across the world to the United States. He settled in Hawaii and built a quiet life working as a baker. For nearly thirty years, Fritz, who recalled being twelve years old on that snowy night, kept his family memory mostly private. Then, in January nineteen seventy-three, he published his story, titled Truce in the Forest, in Reader's Digest magazine. Readers everywhere were deeply moved. ~ Still, with no other witnesses confirmed yet, historians could not verify every detail. In nineteen eighty-five, United States President Ronald Reagan retold the story during a peace speech at a military airfield called Bitburg Air Base in Germany. Suddenly, the tale was world famous, yet Fritz still longed to find the soldiers from that cabin.",
+   "text": "After the war ended, Fritz Vincken moved across the world to the United States. He settled in Hawaii and built a quiet life working as a baker. Then, in January nineteen seventy-three, he published his story, titled Truce in the Forest, in Reader's Digest magazine. Many readers were touched by it. ~ Still, with no other witnesses confirmed yet, historians could not verify every detail. In nineteen eighty-five, United States President Ronald Reagan retold the story during a peace speech at a military airfield called Bitburg Air Base in Germany. The story reached far more people, yet Fritz still longed to find the soldiers from that cabin.",
    "mood": "curious",
    "claims": [
     "C4",
@@ -230,7 +230,7 @@
   },
   {
    "n": 21,
-   "text": "Ralph Blank was a former American soldier from the One Hundred Twenty-First Infantry Regiment — a large unit of foot soldiers. He had been inside that small forest cabin on Christmas Eve. Better yet, Ralph had not come back empty-handed from the war. Inside his room in Maryland, he still kept the original German pocket compass that the corporal had handed him on Christmas morning nineteen forty-four. ~ That small compass was physical proof of a night that had rested on Fritz's word alone. On January nineteenth, nineteen ninety-six, Fritz travelled all the way to Maryland. For the first time in over fifty years, the boy from the cabin stood face to face with one of his mother's guests.",
+   "text": "Ralph Blank was a former American soldier from the One Hundred Twenty-First Infantry Regiment — a large unit of foot soldiers. He had been inside that small forest cabin on Christmas Eve. Better yet, Ralph had not come back empty-handed from the war. Inside his room in Maryland, he still kept the original German pocket compass that the corporal had handed him on Christmas morning nineteen forty-four. ~ That small compass backed up a story that, until then, had rested on Fritz's word alone. On January nineteenth, nineteen ninety-six, Fritz travelled all the way to Maryland. For the first time in over fifty years, the boy from the cabin stood face to face with one of his mother's guests.",
    "mood": "bittersweet",
    "claims": [
     "C41",
@@ -241,7 +241,7 @@
   },
   {
    "n": 22,
-   "text": "Fritz called the reunion the highlight of his life, declaring that his mother's courage would never be forgotten. Ralph passed away in nineteen ninety-nine at age seventy-nine, and Fritz died in Oregon in December two thousand one at sixty-nine. A Canadian drama, Silent Night, loosely retold their story on television in two thousand two. ~ Historians still disagree on whether the cabin stood in the Hürtgen Forest or the Ardennes. And unlike nineteen fourteen, when roughly one hundred thousand British and German soldiers paused across the Western Front, this truce involved just seven soldiers and two civilians. Yet beneath a snow-shaken cabin roof in Europe's deadliest winter battle, one mother and her twelve-year-old son still convinced seven armed enemies to lay down their rifles.",
+   "text": "Fritz called the reunion the highlight of his life, declaring that his mother's courage would never be forgotten. Both men have since passed away; Fritz died in December two thousand one, at sixty-nine. A Canadian drama, Silent Night, loosely retold their story on television in two thousand two. ~ Sources still disagree on whether the cabin stood in the Hürtgen Forest or the Ardennes. And unlike nineteen fourteen, when roughly one hundred thousand British and German soldiers paused across the Western Front, this truce involved just seven soldiers and two civilians. Yet beneath a snow-shaken cabin roof, in the middle of a terrible battle, one mother and her twelve-year-old son still convinced seven armed enemies to lay down their rifles.",
    "mood": "bittersweet",
    "claims": [
     "C3",
