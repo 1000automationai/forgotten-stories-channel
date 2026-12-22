@@ -1,0 +1,33 @@
+{
+ "video": "2026-12-20-charlie-brown-and-franz-stigler-incident",
+ "mode": "full",
+ "minutes": 17.6,
+ "wpm": 156.6,
+ "modal_estimate_usd": 3.01,
+ "ai_stills": 45,
+ "ai_clips": 12,
+ "ai_pictures": "skipped: Error: Workspace ac-W6PgaM8wPCaVhaIiFcDD4G has exceeded its spend limit",
+ "pictures_replaced": 44,
+ "picture_flags": 0,
+ "shots": 329,
+ "shorts": 4,
+ "verdict": "FIX FIRST",
+ "self_score": {
+  "hook": 5,
+  "sync": 3,
+  "pacing": 4,
+  "captions": 5,
+  "sound": 4,
+  "accuracy": 5,
+  "look": 3
+ },
+ "archive_pictures": 115,
+ "ai_usage": {
+  "calls": 49,
+  "by_model": {
+   "gemini-3.5-flash-lite": 39,
+   "gemini-3.8-flash": 7,
+   "gemini-3.6-flash": 3
+  }
+ }
+}
