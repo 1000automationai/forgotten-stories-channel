@@ -39,3 +39,7 @@ SHORTS=4
 PUBLISH_TZ=America/New_York
 LONG_HOUR=14
 SHORT_HOURS=12,17
+
+# Human-like delivery (owner 23 Dec 2026): sentence-by-sentence tempo, pauses and emphasis. 0 = old flat delivery
+VOICE_HUMAN=1
+VOICE_SEED=7

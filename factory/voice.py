@@ -57,14 +57,70 @@ def _clean(words):
     return out
 
 
+# ---- human-like delivery (owner, 23 Dec 2026): keep the AI voice but vary tempo, pauses and emphasis
+# sentence by sentence, the way a real narrator does, instead of one flat speed per scene.
+_TURN = re.compile(r"^(but|yet|then|still|and then|suddenly|until|so|now|instead)\b", re.I)
+
+
+def _sentences(text):
+    text = text.replace("~", " ~ ")
+    out = []
+    for chunk in re.split(r"(?<=[.!?…])\s+|\s*~\s*", text):
+        chunk = chunk.strip()
+        if chunk:
+            out.append(chunk)
+    beats = [m.start() for m in re.finditer("~", text)]
+    return out, bool(beats)
+
+
+def _delivery(sent, base, rng, nxt=""):
+    """Speed and the pause after one sentence, like a human narrator."""
+    n = len(sent.split())
+    f = 1.0
+    if sent.endswith("?"):
+        f *= 0.95                      # questions: a touch slower, as if wondering
+    if n <= 6:
+        f *= 0.93                      # short punchy lines land slower
+    elif n >= 22:
+        f *= 1.04                      # long explaining lines move a little faster
+    if re.search(r"\d|hundred|thousand|nineteen|twenty", sent, re.I):
+        f *= 0.97                      # dates and numbers: clearer
+    if sent.endswith("!"):
+        f *= 1.03
+    f *= 1 + rng.uniform(-0.03, 0.03)  # natural wobble so no two lines share a tempo
+    pause = 0.22 + rng.uniform(0, 0.12)
+    if sent.endswith("?"):
+        pause += 0.25                  # let a question hang
+    if n <= 6:
+        pause += 0.15
+    if _TURN.match(nxt or ""):
+        pause += 0.2                   # breath before a turn ("But...", "Then...")
+    return base * f, pause
+
+
 def narrate(scenes, out_dir, voice=None, scene_gap=0.45):
     """scenes: [{n, text, mood}] -> writes voice.wav + words.json; returns timeline dict."""
     import soundfile as sf
     voice = voice or setting("VOICE", "am_michael")
     pieces, words, scene_times, t = [], [], [], 0.0
+    rng = np.random.default_rng(int(setting("VOICE_SEED", "7")))
+    human = setting("VOICE_HUMAN", "1") != "0"
     for s in scenes:
-        audio, ws = _speak(s["text"], voice, moods.speed(s.get("mood")))
+        base = moods.speed(s.get("mood"))
         start = t
+        if human:
+            sents, _ = _sentences(s["text"])
+            parts, ws, local = [], [], 0.0
+            for i, sent in enumerate(sents):
+                sp, pause = _delivery(sent, base, rng, sents[i + 1] if i + 1 < len(sents) else "")
+                a, w = _speak(sent, voice, sp)
+                ws += [[x, local + p, local + q] for x, p, q in w]
+                gap_s = pause if i + 1 < len(sents) else 0.0
+                parts += [a, np.zeros(int(SR * gap_s), np.float32)]
+                local += len(a) / SR + gap_s
+            audio = np.concatenate(parts)
+        else:
+            audio, ws = _speak(s["text"], voice, base)
         for w, a, b in _clean(ws):
             words.append({"w": w, "s": round(start + a, 3), "e": round(start + b, 3), "scene": s["n"]})
         gap = np.zeros(int(SR * scene_gap), np.float32)
