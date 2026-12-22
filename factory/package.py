@@ -48,8 +48,13 @@ def pick_shorts(script, timeline, words):
 
 
 def make_short(k, sh, picture, mix_wav, words, work, out_dir):
+    total = float(words[-1]["e"]) if words else 0.0
     t0, t1 = float(sh["start"]), float(sh["end"])
-    t1 = min(t1, t0 + 52)
+    if total:
+        t0 = max(0.0, min(t0, total - 20))
+    if t1 - t0 < 15:  # a bad pick (end before start, or too short) would make ffmpeg run over the whole film
+        t1 = t0 + 45
+    t1 = min(t1, t0 + 52, total or t1)
     sw = work / f"short{k}"
     sw.mkdir(exist_ok=True)
     timeline, hook_words = voice.narrate([{"n": 0, "text": sh["spoken_hook"], "mood": "curious"}], sw, scene_gap=0.15)
@@ -73,7 +78,8 @@ def make_short(k, sh, picture, mix_wav, words, work, out_dir):
          f"[src]split[a][b];[a]scale={VW}:{VH}:force_original_aspect_ratio=increase,crop={VW}:{VH},boxblur=30[bg];"
          f"[b]scale={fw}:{fh},{punch}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2-80[v0];"
          f"[v0][2:v]overlay=0:0:enable='lt(t,{hook_len + 6:.2f})'[v]",
-         "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-r", 30, vid])
+         "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-r", 30, "-t", hook_len + body, vid],
+        timeout=1200)
     endv = sw / "end.mp4"
     run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", endc, "-t", 2.5, "-vf", "fps=30,format=yuv420p",
          "-c:v", "libx264", "-preset", "veryfast", endv])

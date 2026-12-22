@@ -126,7 +126,7 @@ def openverse_search(query, n=6):
 
 def commons_search(query, n=6):
     j = {}
-    for attempt in range(6):
+    for attempt in range(3):  # Openverse is the backup, so don't wait long on a busy Commons
         try:
             r = requests.get(COMMONS, headers=UA, timeout=40, params={
                 "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrsearch": query,

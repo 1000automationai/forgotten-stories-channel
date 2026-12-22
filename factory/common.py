@@ -43,8 +43,10 @@ def slugify(text, n=60):
     return s[:n].strip("-") or "video"
 
 
-def run(cmd, **kw):
-    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **kw)
+def run(cmd, timeout=None, **kw):
+    """Run a command; with a timeout a stuck program (e.g. an ffmpeg that never ends) raises instead of hanging."""
+    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                       timeout=timeout, **kw)
     if r.returncode != 0:
         raise RuntimeError(f"command failed: {' '.join(map(str, cmd))[:300]}\n{r.stderr[-2000:]}")
     return r.stdout
