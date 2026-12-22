@@ -88,21 +88,8 @@ def main(name, mode="full"):
     flags = visuals.check_pictures(view, folder, script)
     by_id = {s["id"]: s for s in view["shots"]}
     retry = []
-    if not modal_ok:  # no AI re-tries possible: drop flagged pictures, reuse the nearest good one as a crop
-        bad = {by_id[f["id"]].get("file") for f in flags if f.get("id") in by_id}
-        bad.discard(None)
-        good = None
-        for s in view["shots"]:
-            if s.get("file") and s["file"] not in bad and s.get("kind") != "clip":
-                good = s
-            elif s.get("file") in bad:
-                if good:
-                    s.update(type="archive", file=good["file"], label=good.get("label", "ARCHIVE"),
-                             credit=good.get("credit"), crop=good.get("crop", 0) + 1)
-                else:
-                    s.pop("file", None)
-                    s.update(type="card", kind="text", title=s["words"][:48], sub="")
-        report["pictures_replaced"] = len(bad)
+    if not modal_ok:  # no AI re-tries possible: replace flagged pictures with new archive searches, then re-check
+        report["pictures_replaced"] = visuals.repair_archive(view, folder, script, flags, credits)
         flags = []
     for f in flags:
         s = by_id.get(f.get("id"))

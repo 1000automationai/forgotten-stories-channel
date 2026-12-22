@@ -157,9 +157,17 @@ def commons_search(query, n=6):
     return found
 
 
-def fetch_archive(shots, folder, era_end=None):
+def _arch_path(adir, pick):
+    return adir / (re.sub(r"[^A-Za-z0-9]+", "_", pick["title"])[:60] + ".jpg")
+
+
+def fetch_archive(shots, folder, era_end=None, banned=None, used=None):
+    """Find a free-licence picture for every archive shot. Pictures that failed a check (banned) are never used
+    again, and a picture already used elsewhere is only picked again when the search has nothing new."""
     adir = folder / "archive"
     adir.mkdir(exist_ok=True)
+    banned = banned if banned is not None else set()
+    used = used if used is not None else {}
     cache, credits = {}, []
     for sh in shots:
         if sh["type"] != "archive":
@@ -168,12 +176,18 @@ def fetch_archive(shots, folder, era_end=None):
         if q not in cache:
             cache[q] = commons_search(q)
             time.sleep(1.5)
-        cands = cache[q]
-        pick = cands[sh.get("crop", 0) % len(cands)] if cands else None
+        cands = [c for c in cache[q] if str(_arch_path(adir, c).relative_to(folder)) not in banned]
+        pick = None
+        if cands:
+            start = sh.get("crop", 0) % len(cands)
+            order = cands[start:] + cands[:start]
+            fresh = [c for c in order if used.get(str(_arch_path(adir, c).relative_to(folder)), 0) == 0]
+            pick = (fresh or sorted(order, key=lambda c: used.get(str(_arch_path(adir, c).relative_to(folder)), 0)))[0]
         if not pick:
+            sh.pop("file", None)
             sh.update(type="ai", prompt=sh.get("fallback_ai") or sh.get("query"), motion=False)
             continue
-        path = adir / (re.sub(r"[^A-Za-z0-9]+", "_", pick["title"])[:60] + ".jpg")
+        path = _arch_path(adir, pick)
         if not path.exists():
             try:
                 for attempt in range(3):
@@ -186,15 +200,18 @@ def fetch_archive(shots, folder, era_end=None):
                 Image.open(__import__("io").BytesIO(data)).convert("RGB").save(path, quality=92)
             except Exception as e:
                 log("download failed", pick["url"], e)
+                sh.pop("file", None)
                 sh.update(type="ai", prompt=sh.get("fallback_ai") or q, motion=False)
                 continue
             credits.append(pick)
+        rel = str(path.relative_to(folder))
+        used[rel] = used.get(rel, 0) + 1
         year = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", pick["date"] or pick["title"])
         if year and era_end and int(year.group(1)) > era_end + 5:
             label = f"MODERN PHOTO · {year.group(1)}"  # e.g. a preserved aircraft today: never pass it off as archive
         else:
             label = f"ARCHIVE · {year.group(1)}" if year else "PICTURE"
-        sh.update(file=str(path.relative_to(folder)), label=label, credit=pick)
+        sh.update(file=rel, label=label, credit=pick)
     return credits
 
 
@@ -315,25 +332,96 @@ def contact_sheet(items, folder, path, cols=4, w=480, h=270):
     return path
 
 
-def check_pictures(plan, folder, script):
-    """Every archive picture and AI still is checked against its sentence, the era card and ad-safety."""
-    items = [s for s in plan["shots"] if s.get("file") and s.get("kind") != "clip" and not s.get("same_as")]
+def check_pictures(plan, folder, script, only=None, tag=""):
+    """Every picture is checked against its sentence, the era card and ad-safety, 6 at a time so small details
+    (a swastika on a tail fin, a book page, a surgery photo in an air-battle scene) are visible to the checker.
+    Returns flags with a better search for archive pictures."""
+    seen, items = set(), []
+    for s in plan["shots"]:
+        if not s.get("file") or s.get("kind") == "clip" or s.get("same_as"):
+            continue
+        if only is not None and s["id"] not in only:
+            continue
+        key = (s["file"], s["words"][:80])
+        if key not in seen:
+            seen.add(key)
+            items.append(s)
     bad = []
     proof = folder / "Proof"
     proof.mkdir(exist_ok=True)
-    for k in range(0, len(items), 12):
-        group = items[k:k + 12]
+    for k in range(0, len(items), 6):
+        group = items[k:k + 6]
         sheet = contact_sheet([(g["id"], g["file"], g["words"]) for g in group], folder,
-                              proof / f"picture-check-{k // 12 + 1:02d}.jpg")
+                              proof / f"picture-check{tag}-{k // 6 + 1:02d}.jpg", cols=3, w=640, h=360)
         res = ask(
-            f"ERA CARD: {script.get('era_card')}\nEach tile shows a picture (id in red) and the sentence spoken while "
-            "it is on screen. Flag a tile ONLY if: the picture clearly does not show what the sentence is about; it "
-            "breaks the era (modern objects, wrong clothes/uniforms); it has readable text, logos or watermarks (AI "
-            "pictures only); it shows blood, bodies, gore or extremist symbols; or it is broken/distorted (melted "
-            "faces, extra limbs).\nReturn JSON {\"flags\":[{\"id\":\"s001\",\"reason\":\"\"}]}",
+            f"ERA CARD: {script.get('era_card')}\nYou are a strict picture editor for a history documentary that must "
+            "stay advertiser-friendly. Each tile shows a picture (id in red) and the sentence spoken while it is on "
+            "screen. Flag a tile if ANY of these is true:\n"
+            "1. Wrong subject: a viewer would not connect the picture with the sentence (e.g. a surgery, a crest, a "
+            "map or a man at a desk when the sentence is about planes in the air). A related picture of the same "
+            "aircraft type, place, unit or period is fine.\n"
+            "2. Any swastika, SS runes or other Nazi/extremist symbol ANYWHERE, even small: tail fins, flags, "
+            "armbands, cap badges, medals, posters.\n"
+            "3. Blood, bodies, wounds or gore.\n"
+            "4. Mostly a blank page, a page of printed text, a book cover, a logo or crest, or so dark/blurry that "
+            "nothing can be seen.\n"
+            "5. Breaks the era (modern objects or clothes) in a way the sentence would mislead about, or is broken/"
+            "distorted (AI pictures: melted faces, extra limbs, readable text).\n"
+            "For each flag give the reason and a 2-5 word Wikimedia Commons search that would find a better REAL "
+            "picture for that sentence (never a famous person's face).\n"
+            'Return JSON {"flags":[{"id":"s001","reason":"","better_query":""}]}',
             images=[sheet], kind="check", temperature=0.1)
-        bad += res.get("flags", [])
+        ids = {g["id"] for g in group}
+        bad += [f for f in res.get("flags", []) if f.get("id") in ids]
     return bad
+
+
+def repair_archive(plan, folder, script, flags, credits, rounds=2):
+    """No AI pictures possible: flagged pictures are banned and replaced by a new search, then checked again.
+    Whatever still fails becomes a text card (a clear card is better than a wrong or unsafe picture)."""
+    by_id = {s["id"]: s for s in plan["shots"]}
+    banned, replaced = set(), 0
+    for rnd in range(rounds + 1):
+        todo = []
+        for f in flags:
+            s = by_id.get(f.get("id"))
+            if not s or not s.get("file"):
+                continue
+            bad_file = s["file"]
+            banned.add(bad_file)
+            # every shot showing this file inherits the problem when the reason is about the picture itself
+            for t in plan["shots"]:
+                if t.get("file") == bad_file and t not in todo:
+                    todo.append(t)
+            s["query"] = (f.get("better_query") or s.get("query") or s["words"][:60]).strip()
+        if not todo:
+            break
+        replaced += len(todo)
+        for t in todo:
+            t.pop("file", None)
+            t.pop("same_as", None)
+            if rnd == rounds:
+                t.update(type="card", kind="text", title=_card_title(t), sub="")
+                continue
+            t.update(type="archive", crop=t.get("crop", 0) + 1)
+        if rnd == rounds:
+            break
+        used = {}
+        for t in plan["shots"]:
+            if t.get("file"):
+                used[t["file"]] = used.get(t["file"], 0) + 1
+        credits += fetch_archive(todo, folder, era_end_year(script), banned=banned, used=used)
+        for t in todo:
+            if not t.get("file"):
+                t.update(type="card", kind="text", title=_card_title(t), sub="")
+        flags = check_pictures(plan, folder, script, only={t["id"] for t in todo if t.get("file")}, tag=f"-fix{rnd + 1}")
+        log(f"picture repair round {rnd + 1}: {len(todo)} replaced, {len(flags)} still flagged")
+    return replaced
+
+
+def _card_title(s):
+    w = re.sub(r"[^\w' -]", "", s["words"]).split()
+    return " ".join(w[:6]).upper()
 
 
 # ------------------------------------------------------------------ no Modal credit: archive pictures instead
@@ -380,10 +468,10 @@ def ai_to_archive(plan, script, folder, credits):
             continue
         if s["type"] == "ai" and not s.get("file"):
             missing += 1
-            if last:
+            if last and missing % 2:  # at most every other gap reuses a nearby picture; the rest are cards
                 s.update(type="archive", file=last["file"], label=last.get("label", "ARCHIVE"),
                          credit=last.get("credit"), crop=last.get("crop", 0) + 1 + missing % 3)
             else:
-                s.update(type="card", kind="text", title=s["words"][:48], sub="")
+                s.update(type="card", kind="text", title=_card_title(s), sub="")
     log(f"no AI pictures: {len(ai)} shots switched to archive pictures, {missing} reuse a nearby picture")
     return len(ai)
