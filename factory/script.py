@@ -4,6 +4,7 @@ Usage: python -m factory.script "topic or idea title" ["optional angle / owner n
 Output: videos/<date>-<slug>/ with script.json, SCRIPT.md, CLAIMS.csv, OWNER-NOTES.md (+ audio test in the Release)
 """
 import csv
+import json
 import datetime as dt
 import os
 import re
@@ -90,6 +91,21 @@ def build_ledger(topic, angle, research):
 
 
 # ------------------------------------------------------------------ writing
+def recent_shapes(n=5):
+    """Shapes, openings and titles of our last videos, so each new video is planned differently (dynamic videos)."""
+    out = []
+    for f in sorted(VIDEOS.glob("*/script.json"), reverse=True):
+        try:
+            o = json.loads(f.read_text())
+            out.append(f"- shape: {o.get('shape')} | title: {(o.get('title_options') or [''])[0]} | opening: "
+                       + (o['scenes'][0]['text'][:200] if o.get('scenes') else ''))
+        except Exception:
+            pass
+        if len(out) >= n:
+            break
+    return "\n".join(out) or "(none yet)"
+
+
 def plan_story(topic, ledger, notes):
     target = int(setting("TARGET_WORDS", "2600"))
     return ask(
@@ -100,7 +116,12 @@ def plan_story(topic, ledger, notes):
         f"scene: the beat (what happens), the claim ids it uses, and ONE mood from {moods.NAMES}. Moods must flow "
         "(a mood lasts 2+ scenes except grief/danger/wonder). Mark where the subscribe ask (3–6 min) and the comment "
         "prompt go. Give 5 title options (rulebook patterns) and the opening question.\n"
-        'Return JSON {"shape":"","opening_question":"","title_options":[""],"scenes":[{"n":1,"beat":"","claims":["C1"],'
+        "DYNAMIC VIDEOS (owner rule): this video must FEEL different from our recent videos below. Pick a different "
+        "story shape, a different kind of opening (scene, object, number, question, quote, letter, map, sound...) "
+        "and a title that does not start like the recent ones. Topics may share a theme; the story and how it is "
+        "told must differ. Name the opening kind in 'opening_kind'.\n"
+        f"OUR RECENT VIDEOS:\n{recent_shapes()}\n"
+        'Return JSON {"shape":"","opening_kind":"","opening_question":"","title_options":[""],"scenes":[{"n":1,"beat":"","claims":["C1"],'
         '"mood":"curious","note":"subscribe ask|comment prompt|"}]}', system=rulebook(), temperature=0.8)
 
 
