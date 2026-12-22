@@ -42,4 +42,7 @@ SHORT_HOURS=12,17
 
 # Human-like delivery (owner 23 Dec 2026): sentence-by-sentence tempo, pauses and emphasis. 0 = old flat delivery
 VOICE_HUMAN=1
+# Voice engine (owner 23 Dec 2026): gemini = Google Gemini voice directed by scene mood; kokoro = free local voice (backup)
+VOICE_ENGINE=gemini
+GEMINI_VOICE=Orus
 VOICE_SEED=7

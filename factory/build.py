@@ -39,7 +39,7 @@ def main(name, mode="full"):
     report = {"video": name, "mode": mode}
 
     # 1. voice (reused when the script has not changed)
-    sh = _hash([(s["text"], s["mood"]) for s in script["scenes"]] + [setting("VOICE")])
+    sh = _hash([(s["text"], s["mood"]) for s in script["scenes"]] + [setting("VOICE"), setting("VOICE_ENGINE"), setting("GEMINI_VOICE")])
     if (work / "voice.wav").exists() and read_json(work / "voice_hash.json") == sh:
         timeline, words = read_json(work / "timeline.json"), read_json(work / "words.json")
     else:

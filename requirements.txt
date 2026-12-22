@@ -4,3 +4,4 @@ numpy
 soundfile
 kokoro>=0.9
 modal
+faster-whisper

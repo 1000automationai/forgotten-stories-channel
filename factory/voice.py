@@ -98,6 +98,105 @@ def _delivery(sent, base, rng, nxt=""):
     return base * f, pause
 
 
+# ---- Gemini voice (owner's choice 23 Dec 2026: Gemini "Orus", directed by each scene's mood) ----------
+GEMINI_STYLE = {"danger": "tense and hushed, building suspense", "tense": "low and urgent, careful pauses",
+                "authority": "firm, steady and quietly powerful, every word deliberate",
+                "warm joy": "warm, gentle and moved, a little smile in the voice", "misery": "soft, heavy and sad",
+                "wonder": "quiet awe, slow and open", "curious": "intrigued, leaning in, conversational",
+                "bittersweet": "tender and reflective", "grief": "very soft and slow, grieving",
+                "eerie": "low, slow and uneasy", "naive hope": "light and hopeful"}
+_tts_models = []
+
+
+def _gemini_models(key):
+    import requests
+    if not _tts_models:
+        r = requests.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={key}&pageSize=200", timeout=60)
+        ms = [m["name"].split("/")[-1] for m in r.json().get("models", []) if "tts" in m["name"].lower()]
+        ms.sort(key=lambda m: ("lite" in m, "pro" in m, "preview" in m))
+        _tts_models.extend(ms)
+        log("Gemini TTS models:", ms)
+    return _tts_models
+
+
+def _gemini_say(text, mood, cache):
+    """One scene with the Gemini voice. Cached by text+mood+voice, so a rebuild never spends quota twice."""
+    import base64, hashlib, os, time
+    import requests
+    import soundfile as sf
+    vname = setting("GEMINI_VOICE", "Orus")
+    style = GEMINI_STYLE.get(mood or "", "natural and engaged")
+    h = hashlib.sha1(f"{vname}|{style}|{text}".encode()).hexdigest()[:16]
+    f = cache / f"{h}.wav"
+    if f.exists():
+        a, _ = sf.read(f, dtype="float32")
+        return a
+    key = os.environ["GEMINI_API_KEY"]
+    prompt = (f"You are the narrator of a history documentary. Read the text below {style}. Sound like a real "
+              f"human narrator: natural rhythm, real pauses, expressive but never theatrical. Read every word "
+              f"exactly as written, nothing added.\n\n{text}")
+    for rnd in range(4):
+        for model in _gemini_models(key):
+            body = {"contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+                        "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": vname}}}}}
+            try:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+                                  f"?key={key}", json=body, timeout=300)
+            except Exception as e:
+                log("gemini voice", model, e); continue
+            if r.ok:
+                data = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
+                a = np.frombuffer(base64.b64decode(data), dtype="<i2").astype(np.float32) / 32768
+                cache.mkdir(parents=True, exist_ok=True)
+                sf.write(f, a, SR)
+                return a
+            log("gemini voice", model, r.status_code, r.text[:160])
+        time.sleep(40 * (rnd + 1))
+    raise RuntimeError("Gemini voice unavailable")
+
+
+_asr = None
+
+
+def _align(audio, text):
+    """Word timings for a Gemini clip: a small free speech recogniser hears the clip, and the script's words
+    are matched to what it heard (unmatched words are spread between their neighbours)."""
+    import difflib
+    global _asr
+    if _asr is None:
+        from faster_whisper import WhisperModel
+        _asr = WhisperModel(setting("ALIGN_MODEL", "base.en"), device="cpu", compute_type="int8")
+    a16 = np.interp(np.arange(0, len(audio), SR / 16000), np.arange(len(audio)), audio).astype(np.float32)
+    segs, _ = _asr.transcribe(a16, language="en", word_timestamps=True, vad_filter=False)
+    heard = [(w.word.strip(), w.start, w.end) for sg in segs for w in (sg.words or [])]
+    norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+    script_words = text.replace("~", " ").split()
+    sm = difflib.SequenceMatcher(None, [norm(w) for w in script_words], [norm(h[0]) for h in heard], autojunk=False)
+    times = [None] * len(script_words)
+    for a0, b0, n in sm.get_matching_blocks():
+        for k in range(n):
+            times[a0 + k] = (heard[b0 + k][1], heard[b0 + k][2])
+    dur = len(audio) / SR
+    matched = sum(t is not None for t in times) / max(1, len(times))
+    # fill gaps by spreading between known neighbours
+    i = 0
+    while i < len(times):
+        if times[i] is None:
+            j = i
+            while j < len(times) and times[j] is None:
+                j += 1
+            s0 = times[i - 1][1] if i > 0 else 0.0
+            e0 = times[j][0] if j < len(times) else dur
+            step = max(0.05, (e0 - s0) / (j - i))
+            for k in range(i, j):
+                times[k] = (s0 + (k - i) * step, s0 + (k - i + 1) * step)
+            i = j
+        else:
+            i += 1
+    return [[w, t[0], t[1]] for w, t in zip(script_words, times)], matched
+
+
 def narrate(scenes, out_dir, voice=None, scene_gap=0.45):
     """scenes: [{n, text, mood}] -> writes voice.wav + words.json; returns timeline dict."""
     import soundfile as sf
@@ -105,10 +204,25 @@ def narrate(scenes, out_dir, voice=None, scene_gap=0.45):
     pieces, words, scene_times, t = [], [], [], 0.0
     rng = np.random.default_rng(int(setting("VOICE_SEED", "7")))
     human = setting("VOICE_HUMAN", "1") != "0"
+    engine, check = setting("VOICE_ENGINE", "kokoro"), []
+    if engine == "gemini":
+        try:
+            _gemini_models(__import__("os").environ["GEMINI_API_KEY"])
+        except Exception as e:
+            log("Gemini voice not reachable, using Kokoro:", e); engine = "kokoro"
     for s in scenes:
         base = moods.speed(s.get("mood"))
         start = t
-        if human:
+        if engine == "gemini":
+            audio = _gemini_say(s["text"].replace("~", "..."), s.get("mood"), out_dir / "gemini_cache")
+            ws, matched = _align(audio, s["text"])
+            if matched < 0.85:
+                log(f"voice scene {s['n']}: only {matched:.0%} of words heard; regenerating once")
+                audio = _gemini_say(s["text"].replace("~", "...") + " ", s.get("mood"), out_dir / "gemini_cache")
+                ws, matched = _align(audio, s["text"])
+            check.append(matched)
+            ws = [[w, a, b] for w, a, b in ws]
+        elif human:
             sents, _ = _sentences(s["text"])
             parts, ws, local = [], [], 0.0
             for i, sent in enumerate(sents):
@@ -131,14 +245,16 @@ def narrate(scenes, out_dir, voice=None, scene_gap=0.45):
         log(f"voice scene {s['n']}: {len(audio) / SR:.1f}s")
     raw = out_dir / "voice_raw.wav"
     sf.write(raw, np.concatenate(pieces), SR)
-    pitch = float(setting("VOICE_PITCH", "0.95"))
+    pitch = float(setting("VOICE_PITCH", "0.95")) if engine != "gemini" else 1.0
     deepen = f"asetrate={SR}*{pitch},aresample={SR},atempo={1 / pitch:.5f}," if pitch != 1.0 else ""
     run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", deepen + "bass=g=2:f=120,loudnorm=I=-16:TP=-1.5",
          "-ar", "48000", "-ac", "1", out_dir / "voice.wav"])
     raw.unlink()
     total_words = sum(len(s["text"].split()) for s in scenes)
     wpm = total_words / (t / 60)
-    timeline = {"duration": round(t, 2), "wpm": round(wpm, 1), "scenes": scene_times, "voice": voice}
+    timeline = {"duration": round(t, 2), "wpm": round(wpm, 1), "scenes": scene_times,
+                "voice": setting("GEMINI_VOICE", "Orus") if engine == "gemini" else voice, "engine": engine,
+                "words_heard": round(min(check), 2) if check else None}
     (out_dir / "words.json").write_text(json.dumps(words))
     (out_dir / "timeline.json").write_text(json.dumps(timeline, indent=1))
     log(f"narration {t / 60:.1f} min at {wpm:.0f} words/min (target {setting('TARGET_WPM', '155')})")
