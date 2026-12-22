@@ -27,8 +27,7 @@ def gemini_tts(text, style, voice_name, key):
     models.sort(key=lambda m: ("pro" in m, "preview" in m))   # prefer flash, stable
     log("TTS models:", models)
     for model in models:
-        body = {"contents": [{"parts": [{"text": f"You are narrating a history documentary. Read this {style}. "
-                                                  f"Sound like a real human narrator, natural and expressive:\n\n{text}"}]}],
+        body = {"contents": [{"parts": [{"text": f"Say {style}, like a real documentary narrator: {text}"}]}],
                 "generationConfig": {"responseModalities": ["AUDIO"],
                                      "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}}}}
         for attempt in range(3):

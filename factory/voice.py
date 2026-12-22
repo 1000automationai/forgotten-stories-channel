@@ -132,9 +132,8 @@ def _gemini_say(text, mood, cache):
         a, _ = sf.read(f, dtype="float32")
         return a
     key = os.environ["GEMINI_API_KEY"]
-    prompt = (f"You are the narrator of a history documentary. Read the text below {style}. Sound like a real "
-              f"human narrator: natural rhythm, real pauses, expressive but never theatrical. Read every word "
-              f"exactly as written, nothing added.\n\n{text}")
+    # Short "Say <style>:" form: longer instructions get read aloud (seen in the 23 Dec test).
+    prompt = f"Say {style}, like a real documentary narrator: {text}"
     for rnd in range(4):
         for model in _gemini_models(key):
             body = {"contents": [{"parts": [{"text": prompt}]}],
@@ -220,6 +219,13 @@ def narrate(scenes, out_dir, voice=None, scene_gap=0.45):
                 log(f"voice scene {s['n']}: only {matched:.0%} of words heard; regenerating once")
                 audio = _gemini_say(s["text"].replace("~", "...") + " ", s.get("mood"), out_dir / "gemini_cache")
                 ws, matched = _align(audio, s["text"])
+            # Safety: cut anything spoken before the first / after the last script word (e.g. read-out directions)
+            head = max(0.0, ws[0][1] - 0.15) if ws else 0.0
+            tail = min(len(audio) / SR, ws[-1][2] + 0.35) if ws else len(audio) / SR
+            if head > 0.6 or len(audio) / SR - tail > 0.8:
+                log(f"voice scene {s['n']}: trimmed {head:.1f}s before / {len(audio) / SR - tail:.1f}s after the text")
+                audio = audio[int(head * SR):int(tail * SR)]
+                ws = [[w, a - head, b - head] for w, a, b in ws]
             check.append(matched)
             ws = [[w, a, b] for w, a, b in ws]
         elif human:
