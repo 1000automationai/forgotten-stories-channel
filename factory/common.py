@@ -99,8 +99,10 @@ def _parse_json(text):
         raise
 
 
-def ask(prompt, system="", images=(), want_json=True, temperature=0.7, kind="write", max_tokens=16000):
-    """Ask free Gemini; walks down the model list when one is busy or out of free quota."""
+def ask(prompt, system="", images=(), want_json=True, temperature=0.7, kind="write", max_tokens=16000,
+        quiet_fail=False):
+    """Ask free Gemini; walks down the model list when one is busy or out of free quota.
+    quiet_fail=True returns None instead of stopping the build when every model is out of quota."""
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise SystemExit("GEMINI_API_KEY secret is missing (GitHub -> Settings -> Secrets -> Actions)")
@@ -114,6 +116,7 @@ def ask(prompt, system="", images=(), want_json=True, temperature=0.7, kind="wri
     last = ""
     models = _models(kind)
     for rnd in range(4):  # up to 4 rounds over all free models; busy models are skipped at once
+        daily_out = 0
         for model in models:
             try:
                 r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
@@ -133,12 +136,19 @@ def ask(prompt, system="", images=(), want_json=True, temperature=0.7, kind="wri
                     last = f"{model}: unreadable answer ({e})"
                     continue
             last = f"{model}: HTTP {r.status_code} {r.text[:160]}"
+            if r.status_code == 429 and "PerDay" in r.text:
+                daily_out += 1
             log(f"[ai] {model} busy or out of free quota ({r.status_code}), trying next")
+        if daily_out == len(models):  # the free daily allowance is used up on every model: waiting won't help
+            log("[ai] free daily allowance used up on all models")
+            break
         wait = 45 * (rnd + 1)
         log(f"[ai] all free models busy; waiting {wait}s (round {rnd + 1}/4)")
         time.sleep(wait)
     if not images and os.getenv("GROQ_API_KEY"):
         return _groq(prompt, system, want_json, temperature)
+    if quiet_fail:
+        return None
     raise RuntimeError(f"All free AI models failed. Last error: {last}")
 
 

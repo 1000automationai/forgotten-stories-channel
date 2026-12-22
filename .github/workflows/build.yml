@@ -82,7 +82,7 @@ jobs:
         if: always()
         run: |
           cd "videos/$F" && zip -q -r /tmp/workfiles.zip ai archive _work/plan.json _work/plan_final.json _work/modal_done.json \
-            _work/voice.wav _work/words.json _work/timeline.json _work/voice_hash.json 2>/dev/null || true
+            _work/check_cache.json _work/queries.json _work/voice.wav _work/words.json _work/timeline.json _work/voice_hash.json 2>/dev/null || true
           cd - && (gh release create "work-$F" /tmp/workfiles.zip --title "Work files: $F" --notes "Pictures and voice kept so a re-build does not pay Modal again." --prerelease || \
                    gh release upload "work-$F" /tmp/workfiles.zip --clobber) || true
       - name: Publish the result

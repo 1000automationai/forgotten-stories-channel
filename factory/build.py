@@ -91,6 +91,8 @@ def main(name, mode="full"):
     if not modal_ok:  # no AI re-tries possible: replace flagged pictures with new archive searches, then re-check
         report["pictures_replaced"] = visuals.repair_archive(view, folder, script, flags, credits)
         flags = []
+    if visuals.CHECK_STATE["incomplete"]:
+        report["picture_check"] = f"INCOMPLETE: {visuals.CHECK_STATE['incomplete']} pictures not checked (free AI quota)"
     for f in flags:
         s = by_id.get(f.get("id"))
         if not s:

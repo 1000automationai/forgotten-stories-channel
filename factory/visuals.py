@@ -11,7 +11,7 @@ import requests
 from PIL import Image
 
 from . import moods
-from .common import ROOT, ask, log, rulebook, setting
+from .common import ROOT, ask, log, read_json, rulebook, setting, write_json
 
 UA = {"User-Agent": "ForgottenStoriesFactory/1.1 (https://github.com/1000automationai/forgotten-stories-channel; educational history channel) python-requests"}
 COMMONS = "https://commons.wikimedia.org/w/api.php"
@@ -349,6 +349,13 @@ def check_pictures(plan, folder, script, only=None, tag=""):
     bad = []
     proof = folder / "Proof"
     proof.mkdir(exist_ok=True)
+    cpath = folder / "_work" / "check_cache.json"
+    cache = read_json(cpath) or {}
+    ckey = lambda g: g["file"] + "|" + g["words"][:120]
+    for g in items:  # pictures already judged in an earlier run are not sent to the free AI again
+        if ckey(g) in cache and cache[ckey(g)]:
+            bad.append(dict(cache[ckey(g)], id=g["id"]))
+    items = [g for g in items if ckey(g) not in cache]
     for k in range(0, len(items), 6):
         group = items[k:k + 6]
         sheet = contact_sheet([(g["id"], g["file"], g["words"]) for g in group], folder,
@@ -370,10 +377,22 @@ def check_pictures(plan, folder, script, only=None, tag=""):
             "For each flag give the reason and a 2-5 word Wikimedia Commons search that would find a better REAL "
             "picture for that sentence (never a famous person's face).\n"
             'Return JSON {"flags":[{"id":"s001","reason":"","better_query":""}]}',
-            images=[sheet], kind="check", temperature=0.1)
+            images=[sheet], kind="check", temperature=0.1, quiet_fail=True)
+        if res is None:  # free AI quota used up: stop checking, the build says so in its report
+            CHECK_STATE["incomplete"] += len(items) - k
+            log(f"picture check stopped: free AI quota used up ({len(items) - k} pictures unchecked)")
+            break
         ids = {g["id"] for g in group}
-        bad += [f for f in res.get("flags", []) if f.get("id") in ids]
+        got = {f["id"]: f for f in res.get("flags", []) if f.get("id") in ids}
+        bad += list(got.values())
+        for g in group:
+            f = got.get(g["id"])
+            cache[ckey(g)] = {"reason": f.get("reason", ""), "better_query": f.get("better_query", "")} if f else {}
+        write_json(cpath, cache)
     return bad
+
+
+CHECK_STATE = {"incomplete": 0}
 
 
 def repair_archive(plan, folder, script, flags, credits, rounds=2):
@@ -440,9 +459,11 @@ def ai_to_archive(plan, script, folder, credits):
     if not ai:
         return 0
     era = script.get("era_card")
-    queries = {}
-    for k in range(0, len(ai), 60):
-        batch = ai[k:k + 60]
+    qpath = folder / "_work" / "queries.json"
+    queries = read_json(qpath) or {}
+    todo = [s for s in ai if s["id"] not in queries]
+    for k in range(0, len(todo), 60):
+        batch = todo[k:k + 60]
         listing = "\n".join(f"{s['id']} | {s['words'][:160]} | {str(s.get('prompt', ''))[:200]}" for s in batch)
         res = ask(
             f"ERA CARD: {era}\nThere is no budget for AI pictures in this video. For each shot below (id | sentence "
@@ -451,8 +472,9 @@ def ai_to_archive(plan, script, folder, credits):
             "(e.g. the aircraft type, the place, the unit, a period photo of the same kind of scene). Never search for "
             "photos of a specific famous person's face. Ad-safe: no bodies or gore.\n"
             'Return JSON {"q":{"s001":"B-17 Flying Fortress formation", ...}}\n\n' + listing,
-            kind="check", temperature=0.2)
+            kind="check", temperature=0.2, quiet_fail=True) or {}
         queries.update(res.get("q") or {})
+        write_json(qpath, queries)
     for s in ai:
         s.update(type="archive", query=queries.get(s["id"]) or s["words"][:60], fallback_ai="")
         s.pop("same_as", None)
