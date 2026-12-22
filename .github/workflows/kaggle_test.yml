@@ -1,0 +1,72 @@
+name: 4 - Picture test on Kaggle (free GPU)
+
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: "Spec file in the repo"
+        default: "factory/kaggle_test_spec.json"
+
+permissions:
+  contents: write
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 720
+    env:
+      KAGGLE_USERNAME: automationai1000
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      JOB: fs-pictures
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Kaggle tool
+        run: pip install -q -U "kaggle>=1.8.0"
+      - name: Build the Kaggle job (spec embedded)
+        env:
+          SPEC: ${{ inputs.spec }}
+        run: |
+          mkdir -p kjob
+          python - <<'PY'
+          import base64, json, os
+          sp = json.load(open(os.environ["SPEC"]))
+          b = base64.b64encode(json.dumps(sp).encode()).decode()
+          open("kjob/kaggle_gen.py", "w").write(open("factory/kaggle_gen.py").read().replace("__SPEC_B64__", b))
+          meta = {"id": f"{os.environ['KAGGLE_USERNAME']}/{os.environ['JOB']}", "title": os.environ["JOB"],
+                  "code_file": "kaggle_gen.py", "language": "python", "kernel_type": "script", "is_private": True,
+                  "enable_gpu": True, "enable_internet": True, "machine_shape": "NvidiaTeslaT4",
+                  "dataset_sources": [], "competition_sources": [], "kernel_sources": []}
+          json.dump(meta, open("kjob/kernel-metadata.json", "w"), indent=1)
+          print(len(sp["shots"]), "shots")
+          PY
+      - name: Send the job to Kaggle (waits while both free GPU slots are busy)
+        run: |
+          for i in $(seq 1 120); do
+            out=$(kaggle kernels push -p kjob 2>&1); echo "$out"
+            case "$out" in *"session count"*) echo "GPU slots busy, waiting"; sleep 120;; *error*|*Error*) exit 1;; *) exit 0;; esac
+          done
+          exit 1
+      - name: Wait for Kaggle to finish
+        run: |
+          sleep 60
+          for i in $(seq 1 700); do
+            s=$(kaggle kernels status "$KAGGLE_USERNAME/$JOB" 2>&1 || true)
+            echo "$(date +%H:%M) $s"
+            case "$s" in
+              *complete*|*COMPLETE*) exit 0;;
+              *error*|*ERROR*|*cancel*|*CANCEL*) exit 1;;
+            esac
+            sleep 60
+          done
+          exit 1
+      - name: Put the pictures on a release
+        if: always()
+        run: |
+          mkdir -p kout
+          kaggle kernels output "$KAGGLE_USERNAME/$JOB" -p kout || true
+          tail -40 kout/out/log.txt 2>/dev/null || true
+          tail -c 4000 kout/*.log 2>/dev/null || true
+          cd kout && zip -q -r ../kaggle_results.zip . && cd ..
+          gh release create kaggle-test kaggle_results.zip --title "Kaggle picture test" --notes "Kaggle test" --prerelease || \
+          gh release upload kaggle-test kaggle_results.zip --clobber
