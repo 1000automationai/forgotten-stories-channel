@@ -1,6 +1,6 @@
 """Checks before the owner sees anything (SOP Part E2 + Part D4), done by free Gemini acting as an independent
 reviewer that did not make the video. Writes SYNC-AUDIT.md, RISK-REPORT.md, SELF-SCORE in the Proof folder."""
-import math
+import json, math
 
 from .common import ask, log, rulebook, run
 from .visuals import contact_sheet
@@ -55,22 +55,47 @@ def risk_review(final, script, meta_text, folder, work, duration, every=20.0):
     sheets = [contact_sheet(tiles[i:i + 24], folder, proof / f"review-frames-{i // 24 + 1:02d}.jpg", cols=6, w=320, h=180)
               for i in range(0, len(tiles), 24)]
     transcript = "\n".join(f"[{s['n']}] {s['text']}" for s in script["scenes"])
+    # 3-video test (all channels, 23 Dec 2026): compare with the channel's last videos as a viewer
+    # who watches them back to back would.
+    prev = []
+    for d in sorted((folder.parent).glob("*/script.json"), reverse=True):
+        if d.parent == folder:
+            continue
+        try:
+            o = json.loads(d.read_text())
+            prev.append(f"- {(o.get('title_options') or [o.get('topic','')])[0]} | opening: "
+                        + " ".join(sc["text"] for sc in o["scenes"][:2])[:700])
+        except Exception:
+            pass
+        if len(prev) >= 2:
+            break
+    past = (folder.parent.parent / "ideas" / "PAST-VIDEOS.md")
+    past_txt = past.read_text()[:1500] if past.exists() else ""
     res = ask(
         "You are YouTube's monetization reviewer for this channel (SOP Part D4). You did NOT make this video. Check: "
         "A inauthentic/repetitive (real story arc? visuals match narration?), B advertiser-friendly (blood, gore, "
         "bodies, executions, extremist symbols, profanity, sensational tragedy), C title/description/thumbnail "
         "honest and not misleading, D copyright (only credited archive, own music, AI labelled), E AI and real "
-        "people (labels, no living or famous people recreated), F facts hedged as needed, G religion/politics neutral. "
+        "people (labels, no living or famous people recreated), F facts hedged as needed, G religion/politics neutral, "
+        "H the 3-VIDEO TEST against the channel's previous videos (listed below): Q1 watched back to back, does this "
+        "first minute feel clearly different from the previous openings (not the same video with a new name)? Q2 is "
+        "there something only our channel has (our own research, sources dug up, map, timeline, numbers)? Q3 is there "
+        "a human point of view or insight, not just facts read out? Q4 does the viewer leave with something new? "
+        "Also flag a title that starts the same way as recent titles. Any NO = FIX FIRST with a concrete fix. "
         "Use the frames (time stamps in red) and the transcript.\n"
         'Return JSON {"verdict":"PASS|PASS WITH NOTES|FIX FIRST","rows":[{"time":"","what":"","rule":"","severity":'
         '"RED|AMBER|GREEN","fix":""}],"self_score":{"hook":0,"sync":0,"pacing":0,"captions":0,"sound":0,"accuracy":0,'
-        '"look":0}}\n\n'
-        f"TRANSCRIPT:\n{transcript}\n\nMETADATA:\n{meta_text[:6000]}", images=sheets, system=rulebook(), temperature=0.1)
+        '"look":0},"three_video_test":{"q1":"YES|NO + why","q2":"","q3":"","q4":"","score":0}}\n\n'
+        f"TRANSCRIPT:\n{transcript}\n\nMETADATA:\n{meta_text[:6000]}\n\nPREVIOUS VIDEOS (newest first):\n"
+        + "\n".join(prev) + f"\n\nALL PAST VIDEOS:\n{past_txt}", images=sheets, system=rulebook(), temperature=0.1)
     rows = res.get("rows", [])
     md = [f"# Risk report (SOP Part D4) — verdict: **{res.get('verdict')}**", "",
           "| Time | What | Rule | Severity | Fix |", "|---|---|---|---|---|"]
     md += [f"| {r.get('time')} | {r.get('what')} | {r.get('rule')} | {r.get('severity')} | {r.get('fix')} |" for r in rows]
     md += ["", f"Self-score (fix anything under 8): {res.get('self_score')}"]
+    t3 = res.get("three_video_test") or {}
+    md += ["", f"## 3-video test (score {t3.get('score')}/4; all 4 must be YES before upload)"]
+    md += [f"- {k.upper()}: {t3.get(k)}" for k in ("q1", "q2", "q3", "q4")]
     (proof / "RISK-REPORT.md").write_text("\n".join(md))
     log("risk review:", res.get("verdict"))
     return res

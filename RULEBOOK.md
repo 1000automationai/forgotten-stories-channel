@@ -50,3 +50,10 @@ True stories the world forgot, told simply and honestly. English, for US/UK/Euro
 - Thumbnail: max 3–4 words that add a new hook; one focal point; big text.
 - Description: story paragraph with keywords, chapters, SOURCES block, a "what is not known" line, "Spotted an error? Tell us in the comments — corrections are pinned.", AI disclosure.
 - Shorts: under 60 s, own hook in the first second, one idea, end card "FULL STORY ▶ tap the video link".
+
+## No template feeling (all channels, 23 Dec 2026 — YouTube "generic or repetitive content")
+A big AI channel (567K subscribers) lost monetization on 14 Dec 2026 for this: same AI voice, same music, same opening style, same look and the same title pattern on every video, made daily from one template, with no human point of view. AI itself was not the reason.
+- The bulk of every video must differ: a different opening style, structure and shape from the last 2 videos (cold open on a scene, a question, a number, an object, a quote...). A fixed intro/outro and the channel look are fine.
+- Every video has something only we have (our own research, a source we dug up, a map, a timeline, a comparison) and a clear human point of view (why this matters, what surprised us, what sources disagree on), not just facts read out.
+- Titles: no more than 2 of the last 6 titles may start the same way.
+- 3-video test before upload: (1) back to back, does the first minute feel different from the last 2 videos? (2) something only our channel has? (3) a human point of view? (4) the viewer leaves with something new? All 4 YES, or fix first.
