@@ -1,0 +1,245 @@
+{
+ "shape": "An intimate forest chamber piece unfolding into a decades-long search for historical truth",
+ "opening_question": "How did a terrified mother and her twelve-year-old son convince seven armed enemies to lay down their rifles in the middle of Europe's deadliest winter battle?",
+ "title_options": [
+  "Seven Soldiers and One Mother: The Christmas Eve Truce of 1944",
+  "How a Mother Stopped a World War Two Firefight on Christmas Eve",
+  "What Happened When Mortal Enemies Knocked on the Same Cabin Door?",
+  "How a Rusted Compass Proved World War Two’s Most Impossible Truce",
+  "The Forgotten Christmas Eve Ceasefire in the Ardennes Snow"
+ ],
+ "scenes": [
+  {
+   "n": 1,
+   "beat": "Twelve-year-old Fritz Vincken listens to the rumble of artillery shaking snow from the cabin roof on Christmas Eve 1944 after eight days of nonstop bombardment.",
+   "claims": [
+    "C2",
+    "C4",
+    "C8"
+   ],
+   "mood": "misery",
+   "note": ""
+  },
+  {
+   "n": 2,
+   "beat": "Fritz and his mother Elisabeth huddle in the small hunting cottage near the German-Belgian border after Allied bombing destroyed their home in Aachen and Fritz's father was called away to military service.",
+   "claims": [
+    "C3",
+    "C5",
+    "C6",
+    "C7"
+   ],
+   "mood": "misery",
+   "note": ""
+  },
+  {
+   "n": 3,
+   "beat": "While Elisabeth prepares a modest holiday meal of chicken soup and potatoes over the stove, a sudden, heavy knock startles the silent cabin.",
+   "claims": [
+    "C9",
+    "C10"
+   ],
+   "mood": "danger",
+   "note": ""
+  },
+  {
+   "n": 4,
+   "beat": "Elisabeth opens the door into the freezing blizzard to discover three lost American soldiers, one clutching a severe gunshot wound to his leg.",
+   "claims": [
+    "C10",
+    "C11",
+    "C12"
+   ],
+   "mood": "tense",
+   "note": ""
+  },
+  {
+   "n": 5,
+   "beat": "Elisabeth understands that under strict wartime Nazi law, offering shelter to enemy combatants carries an immediate sentence of execution for high treason.",
+   "claims": [
+    "C13",
+    "C14"
+   ],
+   "mood": "tense",
+   "note": "subscribe ask"
+  },
+  {
+   "n": 6,
+   "beat": "Defying the threat of death, Elisabeth welcomes the shivering Americans inside, bandaging the wounded soldier's leg and speaking halting French with one of them to communicate.",
+   "claims": [
+    "C14",
+    "C15",
+    "C16"
+   ],
+   "mood": "tense",
+   "note": ""
+  },
+  {
+   "n": 7,
+   "beat": "Hours later, a second set of sharp knocks echoes through the timber walls, revealing four exhausted Wehrmacht soldiers lost in the storm and pleading for warmth.",
+   "claims": [
+    "C17",
+    "C18"
+   ],
+   "mood": "danger",
+   "note": ""
+  },
+  {
+   "n": 8,
+   "beat": "Elisabeth steps firmly onto the porch and warns the German soldiers that she already has guests inside whom they will definitely not consider friends.",
+   "claims": [
+    "C19",
+    "C20"
+   ],
+   "mood": "authority",
+   "note": ""
+  },
+  {
+   "n": 9,
+   "beat": "As the Germans grip their weapons in agitation, Elisabeth looks them in the eye and declares that this is the Holy Night, and there will be no shooting under her roof.",
+   "claims": [
+    "C20",
+    "C21",
+    "C22"
+   ],
+   "mood": "authority",
+   "note": ""
+  },
+  {
+   "n": 10,
+   "beat": "Elisabeth orders every man to surrender his rifle, making the Germans stack their weapons on the woodpile outside while she confiscates the Americans' guns indoors.",
+   "claims": [
+    "C23",
+    "C24"
+   ],
+   "mood": "authority",
+   "note": ""
+  },
+  {
+   "n": 11,
+   "beat": "Seven armed combatants from opposing sides of the bloodiest battle in Western Europe sit shoulder to shoulder around the tiny table in utter, nerve-wracking silence.",
+   "claims": [
+    "C1",
+    "C25",
+    "C26"
+   ],
+   "mood": "tense",
+   "note": ""
+  },
+  {
+   "n": 12,
+   "beat": "One of the young German infantrymen, who was a medical student before being drafted, quietly approaches the wounded American to inspect and clean his bandaged leg.",
+   "claims": [
+    "C27",
+    "C28"
+   ],
+   "mood": "tense",
+   "note": "comment prompt"
+  },
+  {
+   "n": 13,
+   "beat": "The tension finally breaks when a German corporal unstraps his field pack, setting a loaf of rye bread and a bottle of red wine onto the table to share with everyone.",
+   "claims": [
+    "C29"
+   ],
+   "mood": "warm joy",
+   "note": ""
+  },
+  {
+   "n": 14,
+   "beat": "Elisabeth leads the room in reciting Christmas grace over the stretched meal, and tears well in the eyes of hardened combat soldiers on both sides of the table.",
+   "claims": [
+    "C25",
+    "C30"
+   ],
+   "mood": "warm joy",
+   "note": ""
+  },
+  {
+   "n": 15,
+   "beat": "Following dinner, the soldiers and the Vincken family step outside into the deep snow to stand in shared silence beneath the brilliant, cloudless winter star.",
+   "claims": [
+    "C31",
+    "C50"
+   ],
+   "mood": "wonder",
+   "note": ""
+  },
+  {
+   "n": 16,
+   "beat": "At daybreak on Christmas morning, the German and American soldiers work together using wooden poles and Elisabeth's tablecloth to build a litter for the injured American.",
+   "claims": [
+    "C32"
+   ],
+   "mood": "warm joy",
+   "note": ""
+  },
+  {
+   "n": 17,
+   "beat": "The German corporal spreads a military map on the table to point out safe corridors, warning the Americans away from counterattack zones and handing them his pocket compass.",
+   "claims": [
+    "C33",
+    "C34"
+   ],
+   "mood": "warm joy",
+   "note": ""
+  },
+  {
+   "n": 18,
+   "beat": "The soldiers retrieve their unloaded weapons, shake hands warmly in the morning light, and walk away in opposite directions across the untouched snow.",
+   "claims": [
+    "C35",
+    "C36"
+   ],
+   "mood": "warm joy",
+   "note": ""
+  },
+  {
+   "n": 19,
+   "beat": "Decades later, having emigrated to Hawaii to run a bakery, Fritz Vincken publishes his extraordinary childhood memory in 1973, sparking international wonder and skepticism.",
+   "claims": [
+    "C4",
+    "C37",
+    "C38",
+    "C39"
+   ],
+   "mood": "curious",
+   "note": ""
+  },
+  {
+   "n": 20,
+   "beat": "In 1995, Fritz brings his search to national television through Unsolved Mysteries, desperate to find even one living witness who can confirm his mother's brave stand.",
+   "claims": [
+    "C40",
+    "C41"
+   ],
+   "mood": "curious",
+   "note": ""
+  },
+  {
+   "n": 21,
+   "beat": "A nursing home chaplain in Maryland recognizes the tale from resident Ralph Blank, a veteran of the 121st Infantry Regiment who still keeps the rusted German pocket compass in his room.",
+   "claims": [
+    "C41",
+    "C42",
+    "C43",
+    "C44"
+   ],
+   "mood": "bittersweet",
+   "note": ""
+  },
+  {
+   "n": 22,
+   "beat": "Fritz and Ralph embrace in Maryland to confirm the miracle before their deaths, leaving behind a rare, verified testament that humanity survived Europe's coldest winter.",
+   "claims": [
+    "C45",
+    "C46",
+    "C47",
+    "C48",
+    "C49"
+   ],
+   "mood": "bittersweet",
+   "note": ""
+  }
+ ]
+}

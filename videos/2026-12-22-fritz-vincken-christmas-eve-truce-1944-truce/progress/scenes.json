@@ -1,0 +1,215 @@
+[
+ {
+  "n": 1,
+  "text": "Twelve-year-old Fritz Vincken pressed his hands against the rough wooden walls of a tiny cabin, feeling the wood shudder under his palms. Outside, heavy artillery — massive long-range cannons — boomed across the frozen hills. For eight straight days, those relentless blasts had rattled the forest, shaking heavy white clumps of snow loose from the spruce roof above his head. It was the evening of December twenty-fourth, nineteen forty-four, deep inside Europe's deadliest winter battle. How did a terrified mother and her twelve-year-old son convince seven armed enemies to lay down their rifles in this storm? Fritz held his breath in the freezing dark, waiting for the guns to stop. ~",
+  "mood": "misery",
+  "claims": [
+   "C2",
+   "C4",
+   "C8"
+  ]
+ },
+ {
+  "n": 2,
+  "text": "Fritz was not alone in the lonely woods. Beside him stood his mother, Elisabeth Vincken. Their home in the German city of Aachen had been destroyed by Allied air bombs, forcing them to flee into the wild border country. Fritz's father, Hubert, owned a small hunting cottage hidden among the dense pine trees. Some accounts place this cabin in the Hürtgen Forest, while others place it in the nearby Ardennes hills along the Belgian border. Hubert had sent his wife and son there to keep them safe from the firestorms of the cities. But Hubert could not join them for Christmas. He had been called away into military service, leaving a mother and child alone in the snow. ~",
+  "mood": "misery",
+  "claims": [
+   "C3",
+   "C5",
+   "C6",
+   "C7"
+  ]
+ },
+ {
+  "n": 3,
+  "text": "Inside the small room, Elisabeth tried to make Christmas Eve feel like home. She tended a small iron cooking stove, burning dry pine wood to beat back the bitter drafts. On top of the stove, she prepared a humble holiday dinner: hot chicken soup and boiled potatoes. The warm, salty steam drifted through the cabin, offering comfort against the distant thud of war. Fritz watched his mother stir the pot, eager for a warm bite after days of cold fear. Then, out of the howling wind, something impossible broke the silence. ~ Three heavy, hollow knocks thudded against the thick wooden door. Fritz froze in terror. In these woods, visitors meant soldiers, and soldiers meant death.",
+  "mood": "danger",
+  "claims": [
+   "C9",
+   "C10"
+  ]
+ },
+ {
+  "n": 4,
+  "text": "Elisabeth blew out the kerosene lamp on the table so the light would not give them away. Slowly, she pulled the heavy latch and cracked the door open into the driving snow. Standing on the porch were three men in soaked wool greatcoats and steel helmets. They were American infantrymen, separated from their battalion in the blinding whiteout. According to Fritz's later account, their names were Harry, Jim, and Robin. Two of them stood upright, shivering violently in the frost, while between them hung their wounded comrade. A bullet had ripped through his leg, leaving him bleeding and too weak to walk on his own. They were lost, freezing to death, and desperate for help. ~",
+  "mood": "tense",
+  "claims": [
+   "C10",
+   "C11",
+   "C12"
+  ]
+ },
+ {
+  "n": 5,
+  "text": "Elisabeth stared at the three young men on her doorstep. She knew the terrifying stakes of this single moment. Under Nazi Germany's strict wartime laws, sheltering enemy soldiers was considered high treason — an offense punished by immediate public execution. If any passing patrol caught her hiding Americans, she and Fritz could both be shot without a trial. Yet she saw three exhausted boys freezing in the blizzard. If you appreciate these forgotten moments of wartime history, please take a second to hit subscribe. Because the decision this mother made in the next five seconds would echo for the next fifty years. ~ Without hesitating, Elisabeth stepped back and waved the shivering Americans inside to the warmth.",
+  "mood": "tense",
+  "claims": [
+   "C13",
+   "C14"
+  ]
+ },
+ {
+  "n": 6,
+  "text": "The soldiers carried their wounded comrade across the threshold and laid him gently onto a wooden bed. The room smelled of wet wool and woodsmoke. Fritz helped his mother fetch clean strips of cloth, carefully wrapping the young soldier's bleeding gunshot wound to protect it from the creeping frostbite. Neither mother nor son spoke English, and the young Americans knew no German. But Elisabeth found a way across the silence. She began speaking in French with one of the soldiers, who managed to reply in the same tongue. Through broken sentences, they shared their relief. For a few brief minutes, warmth returned to the cabin. ~ But outside in the dark, another pair of boots was already approaching.",
+  "mood": "tense",
+  "claims": [
+   "C14",
+   "C15",
+   "C16"
+  ]
+ },
+ {
+  "n": 7,
+  "text": "Hours after the Americans arrived, a second sharp sound echoed through the timber walls. ~ Four exhausted Wehrmacht soldiers — members of the German regular army — knocked urgently on the wooden door. They were completely lost in the blinding storm and wanted only to escape the freezing cold for the night. Fritz and his mother froze in shock. More armed men had found them.",
+  "mood": "danger",
+  "claims": [
+   "C17",
+   "C18"
+  ]
+ },
+ {
+  "n": 8,
+  "text": "Elisabeth did not panic. She stepped firmly outside onto the snowy porch to block the doorway. She warned the German soldiers straight away that she already had other guests inside the cabin. She told them clearly that these were guests whom they would definitely not consider friends. The Germans stared at her through the falling snow.",
+  "mood": "authority",
+  "claims": [
+   "C19",
+   "C20"
+  ]
+ },
+ {
+  "n": 9,
+  "text": "When the German soldiers asked who was inside and learned they were Americans, their faces twisted with instant anger and tension. They gripped their rifles tightly in the dark. But Elisabeth stood her ground. She looked the armed men right in the eye. She declared that it was the Holy Night, and there would be no shooting under her roof.",
+  "mood": "authority",
+  "claims": [
+   "C20",
+   "C21",
+   "C22"
+  ]
+ },
+ {
+  "n": 10,
+  "text": "Elisabeth laid down a strict rule for everyone inside and outside the cabin. She ordered every single man to surrender his weapons before stepping one foot inside. The German soldiers obeyed, stacking their rifles outside on the woodpile. Indoors, Elisabeth gathered up the Americans' guns herself, locking the weapons away safely out of reach.",
+  "mood": "authority",
+  "claims": [
+   "C23",
+   "C24"
+  ]
+ },
+ {
+  "n": 11,
+  "text": "Seven armed combatants from opposing sides of the bloodiest battle in Western Europe now sat shoulder to shoulder. They gathered around the tiny wooden table in utter, nerve-wracking silence. The air was thick with mistrust. These young men had been trying to kill each other just hours before across the frozen hills.",
+  "mood": "tense",
+  "claims": [
+   "C1",
+   "C25",
+   "C26"
+  ]
+ },
+ {
+  "n": 12,
+  "text": "Then one of the young German infantrymen stepped forward to help. Before being drafted into the army, he had been a medical student learning how to heal the sick. He quietly approached the wounded American. He examined the injured leg, checked the bandages, and told the room the wound was clean and needed only rest and food. While people around the world watch this story, tell us in the comments where you are watching from today.",
+  "mood": "tense",
+  "claims": [
+   "C27",
+   "C28"
+  ]
+ },
+ {
+  "n": 13,
+  "text": "The quiet inside the tiny room still felt fragile. Every man knew how quickly peace could shatter. Then, as Fritz later remembered, the heavy silence finally broke. One of the German soldiers was a corporal — a lower-ranking army leader in charge of a small group. Slowly, he unstrapped his field pack and reached inside. From the bag, he pulled out a loaf of rye bread and a bottle of red wine. He placed both onto the wooden table for everyone at the meal to share. ~ That single act eased the fear in the room. Suddenly, seven exhausted fighters were no longer acting like bitter foes. For one night, a shared loaf turned strangers into dinner guests.",
+  "mood": "warm joy",
+  "claims": [
+   "C29"
+  ]
+ },
+ {
+  "n": 14,
+  "text": "Feeding nine people instead of two took quick work. According to Fritz, his mother knew that hungry soldiers could easily grow tense again. To stretch the pot of chicken soup, Elisabeth asked Fritz to gather extra potatoes and oats to thicken the meal. Soon, hot bowls sat before each man at the table. Before anyone lifted a spoon, Elisabeth bowed her head to say grace — a short prayer of thanks before eating. Fritz recalled watching the faces around him as his mother spoke those quiet words. ~ Across the table, tears were visible in the eyes of soldiers on both sides. Far from home in a freezing forest, the fighting men could not hide their emotion.",
+  "mood": "warm joy",
+  "claims": [
+   "C25",
+   "C26",
+   "C30"
+  ]
+ },
+ {
+  "n": 15,
+  "text": "After the warm meal ended, Fritz remembered everyone stepping out into the freezing night air. The snow lay deep around the wooden cabin. Together, Elisabeth, Fritz, and the seven soldiers stood side by side and looked up at a bright evening star shining overhead. ~ For a moment, the quiet woods felt miles away from the war. Thirty years earlier, in nineteen fourteen, massive truces had stretched across long trenches — deep fighting ditches dug along the front lines. Here in nineteen forty-four, there were no huge crowds. This isolated truce belonged only to two civilians — ordinary people not in the military — and seven lost soldiers beneath a single winter sky.",
+  "mood": "wonder",
+  "claims": [
+   "C31",
+   "C50"
+  ]
+ },
+ {
+  "n": 16,
+  "text": "Soon, Christmas morning arrived over the snowy forest. The single night of peace had ended, and both groups still had to survive the war. According to Fritz's account, the soldiers knew the injured American could never walk through the deep snow on his wounded leg. So the men worked together on one final task before parting. Using two wooden poles and Elisabeth's tablecloth, they built a makeshift stretcher — a simple carrying frame for someone who cannot walk. ~ Now, the wounded man had a way to travel across the frozen ground. Still, carrying him through the woods meant little if the Americans walked blindly back into German lines. They were still lost, and one wrong turn could cost their lives.",
+  "mood": "warm joy",
+  "claims": [
+   "C32"
+  ]
+ },
+ {
+  "n": 17,
+  "text": "Once more, the German corporal stepped up to help his enemies survive. As Fritz recalled, the corporal spread a map across the table and studied the route with the Americans. He pointed out where German troops had retaken positions during their counteroffensive — a major push to win back lost ground. Warning the lost soldiers away from those dangerous areas, he showed them how to avoid the fighting. ~ Then, before anyone left, the corporal gave his own military pocket compass to the American soldiers so they could guide themselves back to their lines. That gift was vital in a snow-covered forest. Decades later, that very compass would help prove this truce truly happened.",
+  "mood": "warm joy",
+  "claims": [
+   "C33",
+   "C34"
+  ]
+ },
+ {
+  "n": 18,
+  "text": "At last, the moment came to leave the little cabin behind. According to Fritz, the soldiers received their weapons back, shook hands, and prepared to face the war again. Without a single shot fired, the Americans and Germans turned and walked away in opposite directions across the snow. ~ Soon, the winter war swallowed both small groups back into the trees. Yet the memory of that quiet night inside the cottage would not vanish. Decades later, the American Battle Monuments Commission — the agency that honors American soldiers and war history — looked closely at this event. They described it as the only documented case of its kind during all of World War Two.",
+  "mood": "warm joy",
+  "claims": [
+   "C35",
+   "C36"
+  ]
+ },
+ {
+  "n": 19,
+  "text": "After the war ended, Fritz Vincken moved across the world to the United States. He settled in Hawaii and built a quiet life working as a baker. For nearly thirty years, Fritz, who recalled being twelve years old on that snowy night, kept his family memory mostly private. Then, in January nineteen seventy-three, he published his story, titled Truce in the Forest, in Reader's Digest magazine. Readers everywhere were deeply moved. ~ Still, with no other witnesses confirmed yet, historians could not verify every detail. In nineteen eighty-five, United States President Ronald Reagan retold the story during a peace speech at a military airfield called Bitburg Air Base in Germany. Suddenly, the tale was world famous, yet Fritz still longed to find the soldiers from that cabin.",
+  "mood": "curious",
+  "claims": [
+   "C4",
+   "C37",
+   "C38",
+   "C39"
+  ]
+ },
+ {
+  "n": 20,
+  "text": "Could any of the seven soldiers still be alive after fifty years? Fritz refused to give up. In nineteen ninety-five, he brought his search to national television on the show Unsolved Mysteries. Speaking to viewers across America, he asked for help finding and reuniting with the men who had shared his mother's table. ~ He wanted to confirm his mother's brave stand before time ran out. Across the country, in Frederick, Maryland, a nursing home chaplain — a religious minister who cares for residents — recognized the account right away. An elderly veteran living in that very nursing home had shared the exact same memory. His name was Ralph Blank. ~ After five long decades, Fritz finally had a living lead to the snowy forest cabin.",
+  "mood": "curious",
+  "claims": [
+   "C40",
+   "C41"
+  ]
+ },
+ {
+  "n": 21,
+  "text": "Ralph Blank was a former American soldier from the One Hundred Twenty-First Infantry Regiment — a large unit of foot soldiers. He had been inside that small forest cabin on Christmas Eve. Better yet, Ralph had not come back empty-handed from the war. Inside his room in Maryland, he still kept the original German pocket compass that the corporal had handed him on Christmas morning nineteen forty-four. ~ That small compass was physical proof of a night that had rested on Fritz's word alone. On January nineteenth, nineteen ninety-six, Fritz travelled all the way to Maryland. For the first time in over fifty years, the boy from the cabin stood face to face with one of his mother's guests.",
+  "mood": "bittersweet",
+  "claims": [
+   "C41",
+   "C42",
+   "C43",
+   "C44"
+  ]
+ },
+ {
+  "n": 22,
+  "text": "Fritz called the reunion the highlight of his life, declaring that his mother's courage would never be forgotten. Ralph passed away in nineteen ninety-nine at age seventy-nine, and Fritz died in Oregon in December two thousand one at sixty-nine. A Canadian drama, Silent Night, loosely retold their story on television in two thousand two. ~ Historians still disagree on whether the cabin stood in the Hürtgen Forest or the Ardennes. And unlike nineteen fourteen, when roughly one hundred thousand British and German soldiers paused across the Western Front, this truce involved just seven soldiers and two civilians. Yet beneath a snow-shaken cabin roof in Europe's deadliest winter battle, one mother and her twelve-year-old son still convinced seven armed enemies to lay down their rifles.",
+  "mood": "bittersweet",
+  "claims": [
+   "C3",
+   "C45",
+   "C46",
+   "C47",
+   "C48",
+   "C49",
+   "C50"
+  ]
+ }
+]
