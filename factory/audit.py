@@ -55,7 +55,7 @@ def risk_review(final, script, meta_text, folder, work, duration, every=20.0):
     sheets = [contact_sheet(tiles[i:i + 24], folder, proof / f"review-frames-{i // 24 + 1:02d}.jpg", cols=6, w=320, h=180)
               for i in range(0, len(tiles), 24)]
     transcript = "\n".join(f"[{s['n']}] {s['text']}" for s in script["scenes"])
-    # 3-video test (all channels, 23 Dec 2026): compare with the channel's last videos as a viewer
+    # 6-video test (all channels, owner 23 Dec 2026): compare with the channel's last videos as a viewer
     # who watches them back to back would.
     prev = []
     for d in sorted((folder.parent).glob("*/script.json"), reverse=True):
@@ -67,7 +67,7 @@ def risk_review(final, script, meta_text, folder, work, duration, every=20.0):
                         + " ".join(sc["text"] for sc in o["scenes"][:2])[:700])
         except Exception:
             pass
-        if len(prev) >= 2:
+        if len(prev) >= 5:
             break
     past = (folder.parent.parent / "ideas" / "PAST-VIDEOS.md")
     past_txt = past.read_text()[:1500] if past.exists() else ""
@@ -77,8 +77,8 @@ def risk_review(final, script, meta_text, folder, work, duration, every=20.0):
         "bodies, executions, extremist symbols, profanity, sensational tragedy), C title/description/thumbnail "
         "honest and not misleading, D copyright (only credited archive, own music, AI labelled), E AI and real "
         "people (labels, no living or famous people recreated), F facts hedged as needed, G religion/politics neutral, "
-        "H the 3-VIDEO TEST against the channel's previous videos (listed below): Q1 watched back to back, does this "
-        "first minute feel clearly different from the previous openings (not the same video with a new name)? Q2 is "
+        "H the 6-VIDEO TEST against the channel's previous 5 videos (listed below, plus ALL PAST VIDEOS): Q1 watched back to back, does this "
+        "first minute feel clearly different from each previous opening (not the same video with a new name)? Q2 is "
         "there something only our channel has (our own research, sources dug up, map, timeline, numbers)? Q3 is there "
         "a human point of view or insight, not just facts read out? Q4 does the viewer leave with something new? "
         "Also flag a title that starts the same way as recent titles. Any NO = FIX FIRST with a concrete fix. "
@@ -94,7 +94,7 @@ def risk_review(final, script, meta_text, folder, work, duration, every=20.0):
     md += [f"| {r.get('time')} | {r.get('what')} | {r.get('rule')} | {r.get('severity')} | {r.get('fix')} |" for r in rows]
     md += ["", f"Self-score (fix anything under 8): {res.get('self_score')}"]
     t3 = res.get("three_video_test") or {}
-    md += ["", f"## 3-video test (score {t3.get('score')}/4; all 4 must be YES before upload)"]
+    md += ["", f"## 6-video test (score {t3.get('score')}/4; all 4 must be YES before upload)"]
     md += [f"- {k.upper()}: {t3.get(k)}" for k in ("q1", "q2", "q3", "q4")]
     (proof / "RISK-REPORT.md").write_text("\n".join(md))
     log("risk review:", res.get("verdict"))
