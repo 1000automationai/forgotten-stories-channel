@@ -51,10 +51,20 @@ def main(folder, nums):
     script = json.loads((folder / "script.json").read_text())
     scenes = [s for s in script["scenes"] if s["n"] in nums]
     out = Path("voice-compare"); out.mkdir(exist_ok=True)
-    for name, human in (("A-kokoro-flat", "0"), ("B-kokoro-human", "1")):
+    for name, human in (() if os.environ.get("PIPELINE_ONLY") else (("A-kokoro-flat", "0"), ("B-kokoro-human", "1"))):
         os.environ["VOICE_HUMAN"] = human
         voice.narrate(scenes, out)
         run(["ffmpeg", "-v", "error", "-y", "-i", out / "voice.wav", "-b:a", "160k", out / f"{name}.mp3"])
+    if os.environ.get("PIPELINE_ONLY"):
+        os.environ["VOICE_ENGINE"] = "gemini"
+        tl, words = voice.narrate(scenes, out)
+        log("PIPELINE engine:", tl.get("engine"), "words heard (worst scene):", tl.get("words_heard"),
+            "wpm:", tl.get("wpm"))
+        log("first words:", words[:12])
+        run(["ffmpeg", "-v", "error", "-y", "-i", out / "voice.wav", "-b:a", "160k", out / "E-factory-orus.mp3"])
+        for f in ("voice.wav", "words.json", "timeline.json"):
+            (out / f).unlink(missing_ok=True)
+        return
     key = os.environ["GEMINI_API_KEY"]
     for name, vname in (("C-gemini-charon", "Charon"), ("D-gemini-orus", "Orus")):
         try:

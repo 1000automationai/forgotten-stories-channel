@@ -9,6 +9,9 @@ on:
       scenes:
         description: "Scene numbers, e.g. 3,4,9"
         default: "3,4,9"
+      pipeline_only:
+        description: "Only test the factory's Gemini voice + word timing (yes/no)"
+        default: "no"
 
 permissions:
   contents: write
@@ -36,12 +39,15 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PYTHONUNBUFFERED: "1"
+          PIPELINE_ONLY: ${{ inputs.pipeline_only == 'yes' && '1' || '' }}
         run: python -m factory.voice_compare "${{ inputs.folder }}" "${{ inputs.scenes }}"
       - name: Publish for listening
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PIPELINE_ONLY: ${{ inputs.pipeline_only == 'yes' && '1' || '' }}
         run: |
           ls -la voice-compare
-          gh release delete voice-compare -y --cleanup-tag 2>/dev/null || true
-          gh release create voice-compare voice-compare/*.mp3 --title "Voice comparison: choose by ear" \
+          T=voice-compare; [ -n "$PIPELINE_ONLY" ] && T=voice-pipeline-test
+          gh release delete $T -y --cleanup-tag 2>/dev/null || true
+          gh release create $T voice-compare/*.mp3 --title "Voice comparison: choose by ear" \
             --notes "Same passage, 4 ways. A = current AI voice (flat). B = same AI voice, new human-like delivery. C and D = Google Gemini voices with a mood direction per scene. Tell Claude which sounds most like a real narrator."
