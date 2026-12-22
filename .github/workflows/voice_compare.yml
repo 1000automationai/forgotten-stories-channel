@@ -1,0 +1,47 @@
+name: Voice comparison (choose by ear)
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "Video folder (videos/...)"
+        required: true
+      scenes:
+        description: "Scene numbers, e.g. 3,4,9"
+        default: "3,4,9"
+
+permissions:
+  contents: write
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+          pip install -q -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          pip uninstall -y -q spacy-curated-transformers curated-transformers || true
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: kokoro-v1
+      - name: Make the 4 versions
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PYTHONUNBUFFERED: "1"
+        run: python -m factory.voice_compare "${{ inputs.folder }}" "${{ inputs.scenes }}"
+      - name: Publish for listening
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -la voice-compare
+          gh release delete voice-compare -y --cleanup-tag 2>/dev/null || true
+          gh release create voice-compare voice-compare/*.mp3 --title "Voice comparison: choose by ear" \
+            --notes "Same passage, 4 ways. A = current AI voice (flat). B = same AI voice, new human-like delivery. C and D = Google Gemini voices with a mood direction per scene. Tell Claude which sounds most like a real narrator."
