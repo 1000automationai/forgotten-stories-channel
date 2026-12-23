@@ -8,8 +8,10 @@ import hashlib
 import json, os
 import shutil
 import sys
+import time
 
 from . import audit, music, package, render, visuals, voice
+T_START = __import__('time').time()
 from .common import USAGE, VIDEOS, log, read_json, run, setting, write_json
 
 
@@ -112,12 +114,24 @@ def main(name, mode="full"):
             s["prompt"] = f"{s.get('prompt', '')} (Avoid this problem: {f.get('reason', '')})"
             retry.append(s)
     report["picture_flags"] = len(flags)
-    if retry and mode == "full" and modal_ok:
-        rspec = visuals.build_modal_spec({"characters": plan["characters"], "shots": retry}, script, 15, 0)
+    elapsed = (time.time() - T_START) / 60
+    if retry and mode == "full" and modal_ok and elapsed < float(setting("RETRY_IF_UNDER_MINUTES", "190")):
+        rspec = visuals.build_modal_spec({"characters": plan["characters"], "shots": retry}, script,
+                                         int(setting("MAX_RETRY_STILLS", "8")), 0)
         for k, s in enumerate(rspec["shots"]):
             s["seed"] += 777 + k
-        visuals.run_modal(rspec, folder)
+            (folder / "ai" / f"{s['id']}.png").unlink(missing_ok=True)  # the flagged picture is made again
+        try:
+            if os.environ.get("KAGGLE_API_TOKEN"):
+                visuals.run_kaggle(rspec, folder, plan, max_minutes=45)
+            else:
+                visuals.run_modal(rspec, folder)
+        except RuntimeError as e:
+            log("re-try of flagged pictures failed:", e)
         visuals.attach_ai({"characters": plan["characters"], "shots": retry}, folder)
+    elif retry:
+        log(f"no picture re-try ({elapsed:.0f} min used); flagged AI pictures without a file become cards")
+        visuals.attach_ai({"characters": plan["characters"], "shots": [s for s in retry if not s.get("file")]}, folder)
     write_json(work / "plan_final.json", plan)
 
     # 5. sound

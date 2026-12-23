@@ -24,7 +24,7 @@ VOICE=am_michael
 VOICE_PITCH=0.95
 
 # AI pictures on Modal (free $30/month credit). Hard limits per video keep the cost down.
-MAX_AI_STILLS=45
+MAX_AI_STILLS=36
 MAX_AI_CLIPS=12
 # Estimated Modal cost per video is printed in every report; the build stops before Modal if above this
 MAX_MODAL_DOLLARS=4
@@ -46,3 +46,7 @@ VOICE_HUMAN=1
 VOICE_ENGINE=gemini
 GEMINI_VOICE=Orus
 VOICE_SEED=7
+
+# Kaggle pictures (free, cloud; owner 23 Dec 2026): 2 jobs side by side, ~6.5 min a full-size picture each
+KAGGLE_PARALLEL=2
+KAGGLE_MAX_MINUTES=170

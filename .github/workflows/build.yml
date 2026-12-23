@@ -30,7 +30,7 @@ jobs:
   build:
     if: github.event_name == 'push' || inputs.script_approved
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 355
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
