@@ -67,7 +67,10 @@ def main():
         "Short), surprising to most viewers, enough reliable sources (Tier 1/2), ad-safe. A topic that matches 2+ "
         "signals ranks higher. Never repeat a topic we already made. For each give: title_idea, one_line_story, "
         "angle (what makes ours different from the big videos on it), why_now, best_sources (2, real books/archives/"
-        "museums), risks (ad-safety, famous people we cannot show), suggested_release_day, score (0-100).\n\n"
+        "museums), risks (ad-safety, famous people we cannot show), suggested_release_day, why_click (one honest "
+        "sentence: why a stranger scrolling YouTube would click THIS over the big videos on it; if there is no "
+        "convincing answer, score the idea below 50), our_fingerprint (what only we add: a source we dug up, a "
+        "map/timeline, where sources disagree, a human point of view), score (0-100).\n\n"
         f"SIGNALS:\n{signals}\n\nReturn JSON: {{\"ideas\": [ ... 3 items ... ]}}",
         system=rulebook(), temperature=0.8)
     ideas = sorted(res.get("ideas", []), key=lambda i: -float(i.get("score", 0)))[:3]
@@ -76,6 +79,8 @@ def main():
     for n, i in enumerate(ideas, 1):
         lines += [f"## {n}. {i.get('title_idea')}  (score {i.get('score')})",
                   f"- Story: {i.get('one_line_story')}", f"- Our angle: {i.get('angle')}",
+                  f"- Why someone would click: {i.get('why_click')}",
+                  f"- Our fingerprint: {i.get('our_fingerprint')}",
                   f"- Why now: {i.get('why_now')}", f"- Sources: {i.get('best_sources')}",
                   f"- Risks: {i.get('risks')}", f"- Release: {i.get('suggested_release_day')}", ""]
     text = "\n".join(lines)

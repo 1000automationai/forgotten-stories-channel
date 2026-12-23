@@ -82,10 +82,14 @@ def risk_review(final, script, meta_text, folder, work, duration, every=20.0):
         "there something only our channel has (our own research, sources dug up, map, timeline, numbers)? Q3 is there "
         "a human point of view or insight, not just facts read out? Q4 does the viewer leave with something new? "
         "Also flag a title that starts the same way as recent titles. Any NO = FIX FIRST with a concrete fix. "
+        "I the THREE VIEWER DECISIONS: why click (idea, title, thumbnail), why keep watching (hook, script, "
+        "storytelling), why come back (the value the viewer got) — name the weakest of the three and how to fix it. "
+        "J craft checks a first draft usually fails: captions where the viewer's eyes are (not in a corner), music "
+        "and sound effects never louder than or competing with the voice, every shot explains or proves what is said. "
         "Use the frames (time stamps in red) and the transcript.\n"
         'Return JSON {"verdict":"PASS|PASS WITH NOTES|FIX FIRST","rows":[{"time":"","what":"","rule":"","severity":'
         '"RED|AMBER|GREEN","fix":""}],"self_score":{"hook":0,"sync":0,"pacing":0,"captions":0,"sound":0,"accuracy":0,'
-        '"look":0},"three_video_test":{"q1":"YES|NO + why","q2":"","q3":"","q4":"","score":0}}\n\n'
+        '"look":0},"viewer_decisions":{"click":"","keep_watching":"","come_back":"","weakest":""},"three_video_test":{"q1":"YES|NO + why","q2":"","q3":"","q4":"","score":0}}\n\n'
         f"TRANSCRIPT:\n{transcript}\n\nMETADATA:\n{meta_text[:6000]}\n\nPREVIOUS VIDEOS (newest first):\n"
         + "\n".join(prev) + f"\n\nALL PAST VIDEOS:\n{past_txt}", images=sheets, system=rulebook(), temperature=0.1)
     rows = res.get("rows", [])
@@ -93,6 +97,9 @@ def risk_review(final, script, meta_text, folder, work, duration, every=20.0):
           "| Time | What | Rule | Severity | Fix |", "|---|---|---|---|---|"]
     md += [f"| {r.get('time')} | {r.get('what')} | {r.get('rule')} | {r.get('severity')} | {r.get('fix')} |" for r in rows]
     md += ["", f"Self-score (fix anything under 8): {res.get('self_score')}"]
+    vd = res.get("viewer_decisions") or {}
+    md += ["", "## Three viewer decisions (why click / why keep watching / why come back)"]
+    md += [f"- {k.replace('_', ' ')}: {vd.get(k)}" for k in ("click", "keep_watching", "come_back", "weakest")]
     t3 = res.get("three_video_test") or {}
     md += ["", f"## 6-video test (score {t3.get('score')}/4; all 4 must be YES before upload)"]
     md += [f"- {k.upper()}: {t3.get(k)}" for k in ("q1", "q2", "q3", "q4")]

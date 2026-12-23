@@ -57,3 +57,12 @@ A big AI channel (567K subscribers) lost monetization on 14 Dec 2026 for this: s
 - Every video has something only we have (our own research, a source we dug up, a map, a timeline, a comparison) and a clear human point of view (why this matters, what surprised us, what sources disagree on), not just facts read out.
 - Titles: no more than 2 of the last 6 titles may start the same way.
 - 6-video test before upload (long videos and Shorts): (1) back to back, does the first minute feel different from each of the last 5 videos? (2) something only our channel has? (3) a human point of view? (4) the viewer leaves with something new? All 4 YES, or fix first.
+
+## Creative director rules (all channels except the AI films, 23 Dec 2026 — from Paisa Decode's "how I make my videos")
+- AI is the assistant; the owner and Claude are the creative directors. The AI's first draft is never the final video: draft -> critique (our notes + the AI's own observations, keep only the good ones) -> revise -> storyboard/preview -> final.
+- Topic first: great editing cannot save a topic nobody cares about. Every idea must answer "why would a stranger click THIS?" in one honest sentence, or it is not made.
+- Three viewer decisions decide every video: why click (idea, title, thumbnail), why keep watching (hook, script, storytelling), why come back (the value they got). Each review names the weakest of the three.
+- Creative fingerprint: every video carries something only we add (our research, a source we dug up, our point of view). Copy to learn, never publish a copy.
+- Same look and voice is fine; the research, story, information, visuals and purpose must differ in every video.
+- First-draft faults to catch: captions in a corner where nobody looks; music or sound effects competing with the voice.
+- One meaningful improvement per video, not ten at once; check how viewers respond before the next change.
