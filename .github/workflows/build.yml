@@ -52,6 +52,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
           pip install -q -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          pip install -q -U "kaggle>=1.8.0"
           # this optional add-on breaks with the newest PyTorch and the voice does not need it
           pip uninstall -y -q spacy-curated-transformers curated-transformers || true
       - uses: actions/cache@v4
@@ -74,6 +75,8 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          KAGGLE_USERNAME: automationai1000
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           PYTHONUNBUFFERED: "1"
         run: |
           echo "- $(date +%F): build '$MODE' started by the owner, script approved = yes" >> "videos/$F/OWNER-NOTES.md"

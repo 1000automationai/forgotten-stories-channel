@@ -5,7 +5,7 @@ python -m factory.build <video-folder> [full|preview]
   full    = long video + 4 Shorts + 3 thumbnails + titles/description + Proof folder with all checks
 """
 import hashlib
-import json
+import json, os
 import shutil
 import sys
 
@@ -74,7 +74,15 @@ def main(name, mode="full"):
     if spec["shots"]:
         if read_json(work / "modal_done.json") != _hash(spec):
             try:
-                visuals.run_modal(spec, folder)
+                if os.environ.get("KAGGLE_API_TOKEN"):  # free route first (owner, 23 Dec 2026); Modal only if it fails
+                    try:
+                        report["kaggle_pictures"] = visuals.run_kaggle(spec, folder, view)
+                    except RuntimeError as ke:
+                        log("Kaggle pictures failed, trying Modal:", ke)
+                        report["kaggle_error"] = str(ke)[:300]
+                        visuals.run_modal(spec, folder)
+                else:
+                    visuals.run_modal(spec, folder)
                 write_json(work / "modal_done.json", _hash(spec))
             except RuntimeError as e:  # e.g. Modal's free monthly credit is used up: real archive pictures instead
                 modal_ok = False

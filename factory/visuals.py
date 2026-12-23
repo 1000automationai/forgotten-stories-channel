@@ -1,6 +1,6 @@
 """Shot plan (one picture per sentence, max 5 s), archive photos from Wikimedia Commons (free licences only),
 AI recreations on Modal (approved Test-2 models) with a hard cost cap, and an AI picture check."""
-import json
+import json, os
 import math
 import re
 import subprocess
@@ -290,6 +290,73 @@ def run_modal(spec, folder):
         raise RuntimeError("Modal picture step failed (see _work/modal_log.txt)")
     log(f"Modal finished in {(time.time() - t) / 60:.1f} min")
     return out
+
+
+def run_kaggle(spec, folder, plan=None, max_minutes=None):
+    """Free AI pictures on Kaggle's 2 x T4 (no laptop): full size 1664x928, 8-bit Z-Image. Character looks are
+    written into each prompt (the face-matching step is too slow/unstable on T4). Pictures land in folder/ai."""
+    import base64, shutil
+    user, job = os.environ.get("KAGGLE_USERNAME", "automationai1000"), setting("KAGGLE_JOB", "fs-pictures")
+    max_minutes = max_minutes or int(setting("KAGGLE_MAX_MINUTES", "200"))
+    descs = (plan or {}).get("characters", {})
+    by_key = {re.sub(r"\W+", "_", n): d for n, d in descs.items()}
+    ksp = {"width": int(setting("AI_WIDTH", "1664")), "height": int(setting("AI_HEIGHT", "928")), "z_8bit": True,
+           "dtype": setting("KAGGLE_DTYPE", "fp16"), "characters": {}, "shots": []}
+    for sh in spec["shots"]:
+        prompt = sh["prompt"]
+        for r in sh.get("refs") or []:
+            if r in by_key:
+                prompt += f" The person looks like this: {by_key[r]}."
+        ksp["shots"].append({"id": sh["id"], "seed": sh["seed"], "prompt": prompt, "style": sh.get("style", "")})
+    work = folder / "_work"
+    (work / "kaggle_spec.json").write_text(json.dumps(ksp, indent=1))
+    kjob = work / "kjob"
+    shutil.rmtree(kjob, ignore_errors=True)
+    kjob.mkdir(parents=True)
+    code = (ROOT / "factory" / "kaggle_gen.py").read_text()
+    (kjob / "kaggle_gen.py").write_text(code.replace("__SPEC_B64__", base64.b64encode(json.dumps(ksp).encode()).decode()))
+    (kjob / "kernel-metadata.json").write_text(json.dumps({
+        "id": f"{user}/{job}", "title": job, "code_file": "kaggle_gen.py", "language": "python", "kernel_type": "script",
+        "is_private": True, "enable_gpu": True, "enable_internet": True, "machine_shape": "NvidiaTeslaT4",
+        "dataset_sources": [], "competition_sources": [], "kernel_sources": []}))
+    t = time.time()
+    for _ in range(90):  # Kaggle allows 2 GPU jobs per account: wait while other channels use both
+        p = subprocess.run(["kaggle", "kernels", "push", "-p", str(kjob)], capture_output=True, text=True)
+        out = p.stdout + p.stderr
+        if "session count" in out:
+            log("Kaggle GPUs busy (other channels), waiting 2 min")
+            time.sleep(120)
+            continue
+        if p.returncode != 0 or "error" in out.lower():
+            raise RuntimeError("Kaggle push failed: " + out[-400:])
+        break
+    else:
+        raise RuntimeError("Kaggle GPUs stayed busy")
+    log(f"Kaggle job sent: {len(ksp['shots'])} pictures at {ksp['width']}x{ksp['height']}")
+    time.sleep(60)
+    status = ""
+    while time.time() - t < max_minutes * 60:
+        status = subprocess.run(["kaggle", "kernels", "status", f"{user}/{job}"], capture_output=True, text=True).stdout.lower()
+        if "complete" in status or "error" in status or "cancel" in status:
+            break
+        time.sleep(60)
+    kout = work / "kout"
+    shutil.rmtree(kout, ignore_errors=True)
+    subprocess.run(["kaggle", "kernels", "output", f"{user}/{job}", "-p", str(kout)], capture_output=True, text=True)
+    log_txt = next(iter(kout.rglob("log.txt")), None)
+    if log_txt:
+        (work / "kaggle_log.txt").write_text(log_txt.read_text())
+        log("Kaggle log tail:", log_txt.read_text()[-1500:])
+    ai = folder / "ai"
+    ai.mkdir(exist_ok=True)
+    got = 0
+    for png in kout.rglob("*.png"):
+        shutil.copy(png, ai / png.name)
+        got += 1
+    log(f"Kaggle: {got}/{len(ksp['shots'])} pictures in {(time.time() - t) / 60:.0f} min ({status.strip()[:80]})")
+    if got == 0:
+        raise RuntimeError("Kaggle made no pictures: " + status[:200])
+    return got
 
 
 def attach_ai(plan, folder):
