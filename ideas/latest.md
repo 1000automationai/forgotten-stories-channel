@@ -1,27 +1,33 @@
-# Video ideas — 2026-12-21
+# Video ideas — 2026-12-23
 
 Pick one: Actions → **Make script** → Run workflow → paste the idea's title (or type your own topic).
 
-## 1. Why Did 7 Enemies Lay Down Their Guns in a Cabin on Christmas Eve 1944?  (score 91)
-- Story: On Christmas Eve 1944, 12-year-old Fritz Vincken and his mother opened their freezing forest cabin to three lost American soldiers—only for four armed German soldiers to knock on the same door minutes later.
-- Our angle: Instead of retelling the cozy magazine version, we frame it around 12-year-old Fritz carrying firewood in the snow, track the 50-year mystery of whether the soldiers survived the war, reveal his verified 1996 reunion with American veteran Ralph Blank (and the German compass Blank kept for five decades), and include an honesty beat separating military records from personal memory.
-- Why now: Matches three signals: directly fits the carrier theme (enemies showing humanity in war), lands on the December 24 anniversary (82 years after Christmas Eve 1944), and connects with current US winter storm headlines.
-- Sources: ['The Washington Post (1996 archive reporting on the verified reunion of U.S. veteran Ralph Blank and Fritz Vincken)', 'U.S. Army Center of Military History — The Ardennes: Battle of the Bulge by Hugh M. Cole (official records of the front line and weather in December 1944)']
-- Risks: Ad-safety: low risk (one wounded soldier treated peacefully, no gore or bodies). Famous people: none (both Fritz Vincken and Ralph Blank are deceased; use archive battle/forest photos and labelled AI recreations). Note: shares a December 24, 1944 date with our recent SS Leopoldville video and a truce theme with Christmas Truce 1914, so packaging must highlight the civilian cabin and 50-year reunion mystery.
-- Release: 2026-12-24
+## 1. The Promise Washington Made to His Dying Enemy  (score 95)
+- Story: Hours after crossing the icy Delaware, George Washington knelt beside the dying Hessian commander he had just defeated, making a promise that changed how America treated captive soldiers forever.
+- Our angle: While popular history ends with the crossing and the surprise attack at Trenton, we focus entirely on the untold bedside scene between Washington and Colonel Johann Rall, showing how an act of battlefield mercy convinced hundreds of German mercenaries to later settle peacefully in America.
+- Why someone would click: Everyone knows Washington crossed the frozen river, but almost no one knows why he risked his own reputation to comfort his mortally wounded enemy hours later.
+- Our fingerprint: We trace the forgotten primary account of Trenton physician Dr. John Riker, contrasting the harsh British prisoner-ship conditions with Washington's handwritten orders guaranteeing Hessian captives identical food rations to American troops.
+- Why now: The nationwide 250th anniversary of Washington's crossing of the Delaware River is leading historical news headlines this week, matching our top carrier theme of enemies showing humanity in war.
+- Sources: ["David Hackett Fischer, 'Washington's Crossing' (Oxford University Press)", 'Library of Congress, George Washington Papers (Trenton Correspondence and Hessian Prisoner Reports, December 1776)']
+- Risks: Ad-safe (18th-century combat aftermath; avoid graphic blood or injury details; depict medical aid and parlor scene). Famous historical figure George Washington must be shown via period oil paintings (Peale, Trumbull) rather than AI face generation.
+- Release: Friday, 2026-12-26
 
-## 2. How Did One Small Cargo Ship Rescue 14,000 People in 28 Hours?  (score 87)
-- Story: In December 1950, Captain Leonard LaRue threw his ship's cargo overboard during a freezing war evacuation and squeezed 14,000 Korean refugees onto a freighter built for 12 passengers—delivering every single person alive by Christmas.
-- Our angle: Most channels treat the Hungnam evacuation as a military retreat statistic; we stay on the deck of the SS Meredith Victory with Captain LaRue through the bitter cold, no food or water for 14,000 strangers, five babies born at sea, and the quiet twist of what drove LaRue to become a Benedictine monk afterward.
-- Why now: Matches three signals: fits the carrier theme (one emotional moment of humanity in war), hits the December 23–24 anniversary (76 years after the 1950 Christmas voyage), and ties to severe December winter storm news without repeating WWII or 1914.
-- Sources: ['Naval History and Heritage Command (U.S. Navy official archives on the December 1950 Hungnam Evacuation and SS Meredith Victory)', 'Ship of Miracles by Bill Gilbert (primary interviews with crew and survivors, paired with U.S. Maritime Administration Gallant Ship records)']
-- Risks: Ad-safety: very safe (hopeful survival story with zero fatalities; avoid graphic Korean War combat footage). Famous people: none, though some surviving children from 1950 may still be living as private older adults, so depict crowds with public-domain U.S. Navy archive photos rather than AI likenesses of living people.
-- Release: 2026-12-26
+## 2. The Prisoner of War Who Returned to His Cell  (score 92)
+- Story: When a captured British captain begged to see his dying mother in 1916, the German Kaiser granted him two weeks of leave on one condition: he had to give his word of honor that he would willingly return to prison.
+- Our angle: Unlike shallow listicle videos, we explore the deep moral dilemma of Captain Robert Campbell through his declassified War Office debrief, showing the extraordinary moment two bitter wartime enemies relied entirely on an unwritten code of honor.
+- Why someone would click: A stranger will click to solve the impossible paradox of why a soldier granted complete freedom during history's bloodiest war walked right back into his enemy's prison camp.
+- Our fingerprint: We uncover the follow-up record where Campbell tried to reciprocate by securing leave for a captured German officer named Peter Gastreich, revealing where British high command drew the line and refused.
+- Why now: Directly hits our carrier theme ('enemies showing humanity in war') and ties to the December 29 anniversary of the 1915 Western Front mutual grave accords, while resonating with current global debates on prisoner-of-war protocols.
+- Sources: ['The National Archives (UK), War Office Records WO 161/98 (POW Interview and Debrief of Captain Robert Campbell)', "Richard van Emden, 'Meeting the Enemy: The Human Face of the Great War' (Bloomsbury)"]
+- Risks: Fully ad-safe (no combat violence, purely an emotional and ethical human drama). Public domain archive photos of Captain Campbell and Magdeburg POW camp are available.
+- Release: Tuesday, 2026-12-29
 
-## 3. Why Did 300 Freed Americans Dig Homes Underground in 1877?  (score 83)
-- Story: After Reconstruction collapsed, hundreds of formerly enslaved families walked onto the empty Kansas prairie in 1877 with almost nothing—and survived a brutal winter in underground dirt dugouts to build the town of Nicodemus.
-- Our angle: Told through young settler Williana Hickman's eyewitness memoir, contrasting the glossy railway flyers that lured families west with the shock of arriving on treeless grass before winter—and how shared survival and help from neighbors kept the oldest Black town west of the Mississippi alive for 150 years.
-- Why now: Matches four news signals at once: Nicodemus National Historic Site's newly announced 150th anniversary celebration, the Reconstruction Era National Historical Park 10th anniversary, America's 250th anniversary preservation stories, and current winter snowstorm headlines.
-- Sources: ["National Park Service — Nicodemus National Historic Site Historic Resource Study and oral history archives (including Williana Hickman's account)", 'Kansas Historical Society and Library of Congress (African American Homesteaders in the Great Plains and 1877–1878 Kansas settler records)']
-- Risks: Ad-safety: 100% ad-safe (focuses on winter survival, ingenuity, and community resilience; treat the post-slavery context with respectful neutrality). Famous people: none (all historical settlers are deceased; verify exact 1877–1878 neighbor aid details against NPS records during claim-checking). Slightly lower score than top two only because it is frontier survival rather than wartime enemy humanity.
-- Release: 2027-01-02
+## 3. December 29, 1940: The Civilians Who Saved London  (score 88)
+- Story: On the night 100,000 bombs ignited the 'Second Great Fire of London', eighty volunteer civilian architects and clerks climbed into the burning wooden dome of St. Paul's Cathedral armed only with hand pumps and sandbags.
+- Our angle: Rather than a broad strategic history of the Blitz, we tell an intimate minute-by-minute survival drama focused on the volunteers of the St. Paul's Watch, climaxing with one man kicking a blazing bomb off a lead roof to preserve a national beacon of hope.
+- Why someone would click: Viewers know the famous photo of St. Paul's standing tall through the smoke, but this reveals the ordinary people who secretly climbed inside the fire to keep it alive.
+- Our fingerprint: We map the exact rooftop path taken by architect John Allen across the church rafters, demonstrating with period architectural schematics why a single wooden joist could have collapsed the entire dome.
+- Why now: Exact 86th anniversary of the Second Great Fire of London on December 29, aligning with our carrier theme of collective civilian courage and emotional unity amidst total war.
+- Sources: ["St. Paul's Cathedral Library and Archives (The St. Paul's Watch Duty Logs and Incident Reports, 1940)", 'Imperial War Museums (London Blitz Fire Watch Personal Diaries, Sound Archive 11842)']
+- Risks: Ad-safe (focus on firefighting, architectural rescue, and civic solidarity; avoid charred human casualties). Winston Churchill depicted strictly via authentic 1940 archival photography.
+- Release: Monday, 2026-12-28
