@@ -300,8 +300,8 @@ def run_kaggle(spec, folder, plan=None, max_minutes=None):
     max_minutes = max_minutes or int(setting("KAGGLE_MAX_MINUTES", "200"))
     descs = (plan or {}).get("characters", {})
     by_key = {re.sub(r"\W+", "_", n): d for n, d in descs.items()}
-    ksp = {"width": int(setting("AI_WIDTH", "1664")), "height": int(setting("AI_HEIGHT", "928")), "z_8bit": True,
-           "dtype": setting("KAGGLE_DTYPE", "fp16"), "characters": {}, "shots": []}
+    ksp = {"width": int(setting("AI_WIDTH", "1664")), "height": int(setting("AI_HEIGHT", "928")), "z_8bit": "transformer",
+           "dtype": setting("KAGGLE_DTYPE", "bf16"), "characters": {}, "shots": []}
     for sh in spec["shots"]:
         prompt = sh["prompt"]
         for r in sh.get("refs") or []:

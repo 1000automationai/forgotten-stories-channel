@@ -101,9 +101,12 @@ def worker(n, total, phase="all"):
             g = torch.Generator("cpu").manual_seed(s["seed"])
             im = zp(prompt=s["prompt"] + " " + style_for(s), height=H_, width=W_, num_inference_steps=9,
                     guidance_scale=0.0, generator=g).images[0]
-            if im.convert("L").getextrema()[1] > 8 or dt == torch.bfloat16:
+            from PIL import ImageFilter, ImageChops, ImageStat
+            g_ = im.convert("L").resize((416, 232))
+            noise = ImageStat.Stat(ImageChops.difference(g_, g_.filter(ImageFilter.GaussianBlur(2)))).mean[0]
+            if (g_.getextrema()[1] > 8 and noise < 18) or dt == torch.bfloat16:
                 break
-            log(f"[gpu{n}] black picture in fp16: switching to bf16")  # fp16 overflow: slower but safe
+            log(f"[gpu{n}] broken picture in fp16 (black or noise {noise:.0f}): switching to bf16")  # fp16 overflow: slower but safe
             del zp; torch.cuda.empty_cache(); dt = torch.bfloat16; zp = load_z(dt)
         im.save(OUT / f"{s['id']}.png"); log(f"[gpu{n}] still {s['id']} {im.size[0]}x{im.size[1]} {time.time()-t1:.0f}s (total {time.time()-t0:.0f}s)")
     del zp; torch.cuda.empty_cache()

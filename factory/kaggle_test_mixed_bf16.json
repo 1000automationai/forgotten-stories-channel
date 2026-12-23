@@ -1,0 +1,33 @@
+{
+ "width": 1664,
+ "height": 928,
+ "z_8bit": "transformer",
+ "dtype": "bf16",
+ "characters": {},
+ "shots": [
+  {
+   "id": "v001",
+   "seed": 7000,
+   "prompt": "A small snow-covered wooden hunting cabin alone in a dark pine forest in the Ardennes-Eifel border region on a freezing winter night in December 1944, warm candlelight glowing from one small window, deep snow, moonlight on the trees.",
+   "style": "Photorealistic cinematic film still, 1944 period-accurate details, natural film grain, shot on 35mm, soft realistic light, documentary drama reconstruction. High detail, sharp focus. No text, no letters, no watermark."
+  },
+  {
+   "id": "v002",
+   "seed": 7001,
+   "prompt": "Inside a cramped wooden cabin on Christmas Eve 1944: a worried German mother in her late thirties in a plain dark wool dress opens the front door a crack, cold blue night and falling snow outside, candle on a shelf behind her.",
+   "style": "Photorealistic cinematic film still, 1944 period-accurate details, natural film grain, shot on 35mm, soft realistic light, documentary drama reconstruction. High detail, sharp focus. No text, no letters, no watermark."
+  },
+  {
+   "id": "v003",
+   "seed": 7002,
+   "prompt": "Three exhausted young American soldiers in snowy 1944 winter uniforms and helmets standing outside a cabin door at night in deep snow, one wounded man supported by the others, breath visible in the cold air, faces lit by warm light from the open door.",
+   "style": "Photorealistic cinematic film still, 1944 period-accurate details, natural film grain, shot on 35mm, soft realistic light, documentary drama reconstruction. High detail, sharp focus. No text, no letters, no watermark."
+  },
+  {
+   "id": "v004",
+   "seed": 7003,
+   "prompt": "A 12-year-old German boy in a knitted sweater sitting at a rough wooden table in a candlelit cabin, watching nervously, a simple pot of stew and a few potatoes on the table, Christmas Eve 1944, warm golden light and dark shadows.",
+   "style": "Photorealistic cinematic film still, 1944 period-accurate details, natural film grain, shot on 35mm, soft realistic light, documentary drama reconstruction. High detail, sharp focus. No text, no letters, no watermark."
+  }
+ ]
+}
