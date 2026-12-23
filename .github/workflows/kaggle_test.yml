@@ -6,6 +6,9 @@ on:
       spec:
         description: "Spec file in the repo"
         default: "factory/kaggle_test_spec.json"
+      job:
+        description: "Kaggle job name"
+        default: "fs-pictures"
 
 permissions:
   contents: write
@@ -17,7 +20,7 @@ jobs:
     env:
       KAGGLE_USERNAME: automationai1000
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-      JOB: fs-pictures
+      JOB: ${{ inputs.job || 'fs-pictures' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -68,5 +71,5 @@ jobs:
           tail -40 kout/out/log.txt 2>/dev/null || true
           tail -c 4000 kout/*.log 2>/dev/null || true
           cd kout && zip -q -r ../kaggle_results.zip . && cd ..
-          gh release create kaggle-test kaggle_results.zip --title "Kaggle picture test" --notes "Kaggle test" --prerelease || \
-          gh release upload kaggle-test kaggle_results.zip --clobber
+          gh release create "kaggle-test-$JOB" kaggle_results.zip --title "Kaggle picture test" --notes "Kaggle test" --prerelease || \
+          gh release upload "kaggle-test-$JOB" kaggle_results.zip --clobber

@@ -11,6 +11,7 @@ This file is sent to Kaggle by .github/workflows/kaggle_stills.yml with the spec
 Results: /kaggle/working/out/*.png  (+ log.txt)
 """
 import base64, io, json, os, subprocess, sys, time
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 from pathlib import Path
 
 SPEC_B64 = "__SPEC_B64__"
@@ -42,11 +43,16 @@ def size():
 
 def quant(dt, eight):
     from diffusers.quantizers import PipelineQuantizationConfig
-    if eight:  # 8-bit keeps more detail than 4-bit
+    four = {"load_in_4bit": True, "bnb_4bit_quant_type": "nf4", "bnb_4bit_compute_dtype": dt}
+    if eight == "transformer":  # 8-bit picture model (detail) + 4-bit text reader (fits a 16 GB T4 at full size)
+        from diffusers import BitsAndBytesConfig as DBnb
+        from transformers import BitsAndBytesConfig as TBnb
+        return PipelineQuantizationConfig(quant_mapping={"transformer": DBnb(load_in_8bit=True),
+                                                         "text_encoder": TBnb(**four)})
+    if eight:
         return PipelineQuantizationConfig(quant_backend="bitsandbytes_8bit", quant_kwargs={"load_in_8bit": True},
                                           components_to_quantize=["transformer", "text_encoder"])
-    return PipelineQuantizationConfig(quant_backend="bitsandbytes_4bit",
-                                      quant_kwargs={"load_in_4bit": True, "bnb_4bit_quant_type": "nf4", "bnb_4bit_compute_dtype": dt},
+    return PipelineQuantizationConfig(quant_backend="bitsandbytes_4bit", quant_kwargs=four,
                                       components_to_quantize=["transformer", "text_encoder"])
 
 def worker(n, total, phase="all"):
