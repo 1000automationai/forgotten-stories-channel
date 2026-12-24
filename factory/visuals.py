@@ -437,7 +437,9 @@ def check_pictures(plan, folder, script, only=None, tag=""):
     proof.mkdir(exist_ok=True)
     cpath = folder / "_work" / "check_cache.json"
     cache = read_json(cpath) or {}
-    ckey = lambda g: g["file"] + "|" + g["words"][:120]
+    def ckey(g):  # a re-made picture has the same name but a new size, so it is checked again
+        f = folder / g["file"]
+        return g["file"] + f"|{f.stat().st_size if f.exists() else 0}|" + g["words"][:120]
     for g in items:  # pictures already judged in an earlier run are not sent to the free AI again
         if ckey(g) in cache and cache[ckey(g)]:
             bad.append(dict(cache[ckey(g)], id=g["id"]))
