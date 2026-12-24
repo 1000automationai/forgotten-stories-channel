@@ -1,0 +1,31 @@
+{
+ "video": "2026-12-22-fritz-vincken-christmas-eve-truce-1944-truce",
+ "mode": "full",
+ "minutes": 14.8,
+ "wpm": 149.4,
+ "modal_estimate_usd": 2.95,
+ "ai_stills": 36,
+ "ai_clips": 12,
+ "kaggle_pictures": 33,
+ "picture_flags": 14,
+ "shots": 282,
+ "shorts": 4,
+ "verdict": "PASS WITH NOTES",
+ "self_score": {
+  "hook": 9,
+  "sync": 9,
+  "pacing": 8,
+  "captions": 9,
+  "sound": 9,
+  "accuracy": 10,
+  "look": 9
+ },
+ "archive_pictures": 0,
+ "ai_usage": {
+  "calls": 25,
+  "by_model": {
+   "gemini-3.5-flash-lite": 22,
+   "gemini-3.6-flash": 3
+  }
+ }
+}
