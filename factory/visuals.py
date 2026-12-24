@@ -236,8 +236,11 @@ def build_modal_spec(plan, script, max_stills, max_clips):
             uniq[key] = s["id"]
             keep.append(s)
     if len(keep) > max_stills:  # over budget: extra shots reuse the nearest picture as a crop
-        step = len(keep) / max_stills
-        chosen = {keep[int(i * step)]["id"] for i in range(max_stills)}
+        have = [k["id"] for k in keep if k.get("_has_png")]
+        rest = [k for k in keep if k["id"] not in have]
+        free = max(0, max_stills - len(have))
+        step = len(rest) / free if free else 0
+        chosen = set(have[:max_stills]) | ({rest[int(i * step)]["id"] for i in range(free)} if free and rest else set())
         last = None
         for s in ai:
             if s["id"] in chosen:
@@ -292,15 +295,58 @@ def run_modal(spec, folder):
     return out
 
 
+def _kaggle(*args):
+    p = subprocess.run(["kaggle", "kernels", *args], capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+def _kaggle_collect(job, folder):
+    user = os.environ.get("KAGGLE_USERNAME", "automationai1000")
+    import shutil
+    kout = folder / "_work" / f"kout-{job}"
+    shutil.rmtree(kout, ignore_errors=True)
+    _kaggle("output", f"{user}/{job}", "-p", str(kout))
+    ai = folder / "ai"
+    ai.mkdir(exist_ok=True)
+    n = 0
+    for png in kout.rglob("*.png"):
+        shutil.copy(png, ai / png.name)
+        n += 1
+    lt = next(iter(kout.rglob("log.txt")), None)
+    if lt:
+        log(f"{job} log tail:", lt.read_text()[-600:])
+    return n
+
+
+def _kaggle_state(job):
+    user = os.environ.get("KAGGLE_USERNAME", "automationai1000")
+    st = _kaggle("status", f"{user}/{job}")[1].lower()
+    if "running" in st or "queued" in st:
+        return "running"
+    return "done" if ("complete" in st or "error" in st or "cancel" in st) else "unknown"
+
+
+def kaggle_leftovers(folder, wait_minutes=150):
+    """Pictures from a Kaggle job that an earlier (stopped) build sent are collected, not made again."""
+    t = time.time()
+    names = [f"{setting('KAGGLE_JOB', 'fs-pictures')}-{k + 1}" for k in range(int(setting("KAGGLE_PARALLEL", "2")))]
+    for job in names:
+        while _kaggle_state(job) == "running" and time.time() - t < wait_minutes * 60:
+            log(f"{job} from an earlier build is still making pictures: waiting")
+            time.sleep(90)
+        log(f"collected {_kaggle_collect(job, folder)} pictures from {job}")
+
+
 def run_kaggle(spec, folder, plan=None, max_minutes=None):
     """Free AI pictures on Kaggle T4 GPUs (no laptop): full size 1664x928, 4-bit Z-Image in bf16 (8-bit runs out of
-    memory, fp16 makes noise). ~6.5 min a picture per GPU, so the pictures are split over 2 Kaggle jobs (the account
-    may run 2 at once). Character looks are written into each prompt. Pictures land in folder/ai."""
+    memory, fp16 makes noise), ~6.5 min a picture. Work goes in chunks to whichever of our 2 job slots is free, so it
+    keeps moving when other channels hold a Kaggle GPU. Finished pictures are kept between builds."""
     import base64, shutil
     user = os.environ.get("KAGGLE_USERNAME", "automationai1000")
     base = setting("KAGGLE_JOB", "fs-pictures")
-    parts = max(1, int(setting("KAGGLE_PARALLEL", "2")))
+    names = [f"{base}-{k + 1}" for k in range(int(setting("KAGGLE_PARALLEL", "2")))]
     max_minutes = max_minutes or int(setting("KAGGLE_MAX_MINUTES", "200"))
+    chunk = int(setting("KAGGLE_CHUNK", "8"))
     descs = (plan or {}).get("characters", {})
     by_key = {re.sub(r"\W+", "_", n): d for n, d in descs.items()}
     shots = []
@@ -310,67 +356,45 @@ def run_kaggle(spec, folder, plan=None, max_minutes=None):
             if r in by_key:
                 prompt += f" The person looks like this: {by_key[r]}."
         shots.append({"id": sh["id"], "seed": sh["seed"], "prompt": prompt, "style": sh.get("style", "")})
-    work = folder / "_work"
-    ai = folder / "ai"
+    work, ai = folder / "_work", folder / "ai"
     ai.mkdir(exist_ok=True)
-    todo = [s for s in shots if not (ai / f"{s['id']}.png").exists()]  # pictures from an earlier run are kept
+    todo = [s for s in shots if not (ai / f"{s['id']}.png").exists()]
     log(f"Kaggle: {len(shots) - len(todo)} pictures already made, {len(todo)} to make")
-    if not todo:
-        return len(shots)
-    jobs = []
-    for k in range(min(parts, len(todo))):
-        job = f"{base}-{k + 1}"
-        ksp = {"width": int(setting("AI_WIDTH", "1664")), "height": int(setting("AI_HEIGHT", "928")),
-               "z_8bit": False, "dtype": "bf16", "characters": {}, "shots": todo[k::parts]}
-        kjob = work / f"kjob{k + 1}"
-        shutil.rmtree(kjob, ignore_errors=True)
-        kjob.mkdir(parents=True)
-        code = (ROOT / "factory" / "kaggle_gen.py").read_text()
-        (kjob / "kaggle_gen.py").write_text(code.replace("__SPEC_B64__", base64.b64encode(json.dumps(ksp).encode()).decode()))
-        (kjob / "kernel-metadata.json").write_text(json.dumps({
-            "id": f"{user}/{job}", "title": job, "code_file": "kaggle_gen.py", "language": "python",
-            "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
-            "machine_shape": "NvidiaTeslaT4", "dataset_sources": [], "competition_sources": [], "kernel_sources": []}))
-        jobs.append((job, kjob, len(ksp["shots"])))
-    t = time.time()
-    pushed = []
-    for job, kjob, n in jobs:
-        for _ in range(90):  # 2 GPU jobs per account: wait while other channels use them
-            p = subprocess.run(["kaggle", "kernels", "push", "-p", str(kjob)], capture_output=True, text=True)
-            out = p.stdout + p.stderr
+    queue = [todo[i:i + chunk] for i in range(0, len(todo), chunk)]
+    active, t = {}, time.time()
+    while (queue or active) and time.time() - t < max_minutes * 60:
+        for job in [j for j in names if j not in active]:
+            if not queue:
+                break
+            part = queue[0]
+            ksp = {"width": int(setting("AI_WIDTH", "1664")), "height": int(setting("AI_HEIGHT", "928")),
+                   "z_8bit": False, "dtype": "bf16", "characters": {}, "shots": part}
+            kjob = work / f"kjob-{job}"
+            shutil.rmtree(kjob, ignore_errors=True)
+            kjob.mkdir(parents=True)
+            code = (ROOT / "factory" / "kaggle_gen.py").read_text()
+            (kjob / "kaggle_gen.py").write_text(code.replace("__SPEC_B64__", base64.b64encode(json.dumps(ksp).encode()).decode()))
+            (kjob / "kernel-metadata.json").write_text(json.dumps({
+                "id": f"{user}/{job}", "title": job, "code_file": "kaggle_gen.py", "language": "python",
+                "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
+                "machine_shape": "NvidiaTeslaT4", "dataset_sources": [], "competition_sources": [], "kernel_sources": []}))
+            rc, out = _kaggle("push", "-p", str(kjob))
             if "session count" in out:
-                log(f"Kaggle GPUs busy, {job} waits 2 min")
-                time.sleep(120)
-                continue
-            if p.returncode != 0 or "error" in out.lower():
+                break  # no free GPU right now; try again in a minute
+            if rc != 0 or "error" in out.lower():
                 log(f"Kaggle push failed for {job}: {out[-300:]}")
-            else:
-                pushed.append(job)
-                log(f"Kaggle job {job} sent: {n} pictures")
-            break
-    if not pushed:
-        raise RuntimeError("Kaggle: no job could be sent")
-    time.sleep(60)
-    left = set(pushed)
-    while left and time.time() - t < max_minutes * 60:
-        for job in list(left):
-            st = subprocess.run(["kaggle", "kernels", "status", f"{user}/{job}"], capture_output=True, text=True).stdout.lower()
-            if "complete" in st or "error" in st or "cancel" in st:
-                log(f"Kaggle {job}: {st.strip()[:80]} after {(time.time() - t) / 60:.0f} min")
-                left.discard(job)
+                break
+            active[job] = part
+            queue.pop(0)
+            log(f"Kaggle job {job} sent: {len(part)} pictures ({len(queue)} chunks waiting)")
         time.sleep(60)
-    got = 0
-    for job in pushed:
-        kout = work / f"kout-{job}"
-        shutil.rmtree(kout, ignore_errors=True)
-        subprocess.run(["kaggle", "kernels", "output", f"{user}/{job}", "-p", str(kout)], capture_output=True, text=True)
-        lt = next(iter(kout.rglob("log.txt")), None)
-        if lt:
-            (work / f"kaggle_log_{job}.txt").write_text(lt.read_text())
-            log(f"{job} log tail:", lt.read_text()[-800:])
-        for png in kout.rglob("*.png"):
-            shutil.copy(png, ai / png.name)
-            got += 1
+        for job in list(active):
+            if _kaggle_state(job) == "done":
+                n = _kaggle_collect(job, folder)
+                log(f"Kaggle {job} finished: {n} pictures, {(time.time() - t) / 60:.0f} min so far")
+                missing = [s for s in active.pop(job) if not (ai / f"{s['id']}.png").exists()]
+                if missing and time.time() - t < (max_minutes - 30) * 60:
+                    queue.append(missing)  # one more go for pictures that failed
     have = sum(1 for s in shots if (ai / f"{s['id']}.png").exists())
     log(f"Kaggle: {have}/{len(shots)} pictures ready after {(time.time() - t) / 60:.0f} min")
     if have == 0:

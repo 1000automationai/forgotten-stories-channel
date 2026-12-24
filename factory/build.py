@@ -61,7 +61,15 @@ def main(name, mode="full"):
                                     "shots": [s for s in plan["shots"] if s["end"] > window[0] and s["start"] < window[1]]}
 
     # 3. archive pictures (free licences only) and AI recreations on Modal (cost-capped)
+    if os.environ.get("KAGGLE_API_TOKEN") and mode == "full":
+        visuals.kaggle_leftovers(folder)
     credits = visuals.fetch_archive(view["shots"], folder, visuals.era_end_year(script))
+    for s in view["shots"]:  # a picture made by an earlier build is used again (Kaggle time is precious)
+        if (folder / "ai" / f"{s['id']}.png").exists():
+            if s["type"] == "archive" and s.get("fallback_ai"):
+                s.update(type="ai", prompt=s["fallback_ai"])
+                s.pop("file", None)
+            s["_has_png"] = True
     max_st, max_cl = int(setting("MAX_AI_STILLS", "45")), int(setting("MAX_AI_CLIPS", "12"))
     spec = visuals.build_modal_spec(view, script, max_st, max_cl)
     limit = float(setting("MAX_MODAL_DOLLARS", "4"))
