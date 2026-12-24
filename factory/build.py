@@ -118,16 +118,27 @@ def main(name, mode="full"):
     if retry and mode == "full" and modal_ok and elapsed < float(setting("RETRY_IF_UNDER_MINUTES", "190")):
         rspec = visuals.build_modal_spec({"characters": plan["characters"], "shots": retry}, script,
                                          int(setting("MAX_RETRY_STILLS", "8")), 0)
+        kept = {}
         for k, s in enumerate(rspec["shots"]):
             s["seed"] += 777 + k
-            (folder / "ai" / f"{s['id']}.png").unlink(missing_ok=True)  # the flagged picture is made again
+            png = folder / "ai" / f"{s['id']}.png"
+            if png.exists():  # set the flagged picture aside; it comes back only if no new one is made
+                kept[png] = png.with_suffix(".flagged.png")
+                png.rename(kept[png])
         try:
             if os.environ.get("KAGGLE_API_TOKEN"):
-                visuals.run_kaggle(rspec, folder, plan, max_minutes=45)
+                visuals.run_kaggle(rspec, folder, plan, max_minutes=int(setting("RETRY_KAGGLE_MINUTES", "60")))
             else:
                 visuals.run_modal(rspec, folder)
         except RuntimeError as e:
             log("re-try of flagged pictures failed:", e)
+        for png, old in kept.items():
+            if not png.exists() and old.exists():
+                log(f"no new picture for {png.stem}: it becomes a text card")
+            old.unlink(missing_ok=True)
+        for s in retry:
+            if s.get("file") and not (folder / s["file"]).exists():
+                s.pop("file", None)
         visuals.attach_ai({"characters": plan["characters"], "shots": retry}, folder)
     elif retry:
         log(f"no picture re-try ({elapsed:.0f} min used); flagged AI pictures without a file become cards")
