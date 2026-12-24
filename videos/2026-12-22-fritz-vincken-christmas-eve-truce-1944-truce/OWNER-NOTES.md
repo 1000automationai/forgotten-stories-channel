@@ -5,3 +5,4 @@
 - 2026-12-23: Claude polish: removed overclaims ("Europe's deadliest battle", "physical proof", "world famous"), cut unsupported lines (30 years private, readers moved, Oregon, Ralph Blank death year/age), weapons "set aside" not "locked away". Status: polished, awaiting owner approval.
 - 2026-12-23: build 'preview' started by the owner, script approved = yes
 - 2026-12-24: build 'full' started by the owner, script approved = yes
+- 2026-12-24: build 'full' started by the owner, script approved = yes
