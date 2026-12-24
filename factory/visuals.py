@@ -423,7 +423,7 @@ def attach_ai(plan, folder):
             s["file"], s["kind"] = str(still.relative_to(folder)), "image"
         s["label"] = "AI RECREATION"
         if "file" not in s:  # picture failed: fall back to a text card so the line still has a visual
-            s.update(type="card", kind="text", title=s["words"][:48], sub="")
+            s.update(type="card", kind="text", title=_card_title(s), sub="")
         by_id[s["id"]] = s
 
 
@@ -555,6 +555,31 @@ def repair_archive(plan, folder, script, flags, credits, rounds=2):
         flags = check_pictures(plan, folder, script, only={t["id"] for t in todo if t.get("file")}, tag=f"-fix{rnd + 1}")
         log(f"picture repair round {rnd + 1}: {len(todo)} replaced, {len(flags)} still flagged")
     return replaced
+
+
+def fill_empty_cards(plan, folder):
+    """A line whose picture failed must not become a black text card (they pile up when Commons is busy):
+    it shows the nearest real picture of the story instead, with a different crop. Planned cards (chapter,
+    'where / when', subscribe) have a subtitle and stay."""
+    shots = plan["shots"]
+    good = [i for i, x in enumerate(shots) if x.get("file") and (folder / x["file"]).exists() and x.get("kind") != "text"]
+    if not good:
+        return 0
+    n = 0
+    for i, x in enumerate(shots):
+        if x.get("type") == "card" and x.get("kind") == "text" and not x.get("sub"):
+            prev = shots[i - 1].get("file") if i else None
+            near = sorted(good, key=lambda j: abs(j - i))
+            pick = next((j for j in near if shots[j]["file"] != prev), near[0])
+            src = shots[pick]
+            x.update(type=src["type"], kind=src.get("kind", "image"), file=src["file"], label=src.get("label", ""),
+                     crop=src.get("crop", 0) + 1 + (n % 3))
+            if src.get("credit"):
+                x["credit"] = src["credit"]
+            x.pop("title", None)
+            n += 1
+    log(f"{n} empty text cards now show the nearest story picture")
+    return n
 
 
 def _card_title(s):

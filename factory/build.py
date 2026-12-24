@@ -151,6 +151,7 @@ def main(name, mode="full"):
     elif retry:
         log(f"no picture re-try ({elapsed:.0f} min used); flagged AI pictures without a file become cards")
         visuals.attach_ai({"characters": plan["characters"], "shots": [s for s in retry if not s.get("file")]}, folder)
+    report["cards_filled"] = visuals.fill_empty_cards(plan, folder)
     write_json(work / "plan_final.json", plan)
 
     # 5. sound
