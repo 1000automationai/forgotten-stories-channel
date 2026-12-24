@@ -328,6 +328,8 @@ def _kaggle_state(job):
 
 def kaggle_leftovers(folder, wait_minutes=150):
     """Pictures from a Kaggle job that an earlier (stopped) build sent are collected, not made again."""
+    if setting("KAGGLE_SKIP", "0") == "1":
+        return
     t = time.time()
     names = [f"{setting('KAGGLE_JOB', 'fs-pictures')}-{k + 1}" for k in range(int(setting("KAGGLE_PARALLEL", "2")))]
     for job in names:
@@ -360,6 +362,11 @@ def run_kaggle(spec, folder, plan=None, max_minutes=None):
     ai.mkdir(exist_ok=True)
     todo = [s for s in shots if not (ai / f"{s['id']}.png").exists()]
     log(f"Kaggle: {len(shots) - len(todo)} pictures already made, {len(todo)} to make")
+    if setting("KAGGLE_SKIP", "0") == "1":  # deadline mode: use the pictures we have, the rest become cards
+        log("KAGGLE_SKIP=1: no new pictures this run")
+        if len(shots) - len(todo) == 0:
+            raise RuntimeError("no pictures and Kaggle skipped")
+        return len(shots) - len(todo)
     queue = [todo[i:i + chunk] for i in range(0, len(todo), chunk)]
     active, t = {}, time.time()
     while (queue or active) and time.time() - t < max_minutes * 60:
