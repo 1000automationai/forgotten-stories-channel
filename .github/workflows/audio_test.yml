@@ -6,6 +6,9 @@ on:
       folder:
         description: "Video folder name under videos/"
         required: true
+      engine:
+        description: "Voice: gemini (Orus, daily free limit) or kokoro (always free)"
+        default: "gemini"
 
 permissions:
   contents: write
@@ -37,6 +40,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           F: ${{ inputs.folder }}
+          VOICE_ENGINE: ${{ inputs.engine }}
           PYTHONUNBUFFERED: "1"
         run: python -m factory.audio_test "$F"
       - name: Publish the audio test
