@@ -337,7 +337,7 @@ def _kaggle_state(job):
     return "done" if ("complete" in st or "error" in st or "cancel" in st) else "unknown"
 
 
-def kaggle_leftovers(folder, wait_minutes=150):
+def kaggle_leftovers(folder, wait_minutes=20):
     """Pictures from a Kaggle job that an earlier (stopped) build sent are collected, not made again."""
     if setting("KAGGLE_SKIP", "0") == "1":
         return
