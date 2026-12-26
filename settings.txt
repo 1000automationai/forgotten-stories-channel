@@ -56,3 +56,4 @@ MIN_SECONDS_BETWEEN_CARDS=30
 # 26 Dec 2026: Kaggle jobs stayed 'running' for 3 h and made nothing (GPU quota likely used up). Build with the pictures we have.
 KAGGLE_SKIP=1
 RETRY_IF_UNDER_MINUTES=0
+NO_MODERN_PHOTOS=1

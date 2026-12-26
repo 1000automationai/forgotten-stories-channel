@@ -177,6 +177,11 @@ def fetch_archive(shots, folder, era_end=None, banned=None, used=None):
             cache[q] = commons_search(q)
             time.sleep(1.5)
         cands = [c for c in cache[q] if str(_arch_path(adir, c).relative_to(folder)) not in banned]
+        if era_end and setting("NO_MODERN_PHOTOS", "0") == "1":  # e.g. a 1950s jet in a 1944 story
+            def _yr(c):
+                m = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", c.get("date") or c.get("title") or "")
+                return int(m.group(1)) if m else None
+            cands = [c for c in cands if not (_yr(c) and _yr(c) > era_end + 5)]
         pick = None
         if cands:
             start = sh.get("crop", 0) % len(cands)
