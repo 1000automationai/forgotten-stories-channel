@@ -1,0 +1,48 @@
+name: 2b - Audio test of an existing script
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "Video folder name under videos/"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: factory
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+          pip install -q -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          pip uninstall -y -q spacy-curated-transformers curated-transformers || true
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: kokoro-v1
+      - name: Audio test
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          F: ${{ inputs.folder }}
+          PYTHONUNBUFFERED: "1"
+        run: python -m factory.audio_test "$F"
+      - name: Publish the audio test
+        env:
+          GH_TOKEN: ${{ github.token }}
+          F: ${{ inputs.folder }}
+        run: |
+          gh release create "script-$F" "videos/$F/_work/audio-test.mp3" "videos/$F/SCRIPT.md" --title "Script + audio test: $F" --notes "Listen and approve" --prerelease || \
+          gh release upload "script-$F" "videos/$F/_work/audio-test.mp3" "videos/$F/SCRIPT.md" --clobber

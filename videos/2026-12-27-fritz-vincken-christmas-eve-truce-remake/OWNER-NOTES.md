@@ -1,0 +1,4 @@
+# Owner decisions — Fritz Vincken remake (first-time learners)
+
+- 2026-12-27: owner rejected the first Vincken video: storytelling too hard for someone new to history, pictures not matching the voice, poor editing, wants AI video clips. Decided: 15-20 min videos, 2 long videos a week, remake Vincken first.
+- 2026-12-27: Claude rewrote the script for first-time learners (plain-words background on WW2 and the Battle of the Bulge first, one idea per sentence, every term explained, details only from the claim ledger; Fritz's memory hedged). Awaiting owner approval by ear (audio test).
