@@ -6,9 +6,9 @@
  "modal_estimate_usd": 3.06,
  "ai_stills": 50,
  "ai_clips": 12,
- "kaggle_pictures": 33,
- "picture_flags": 14,
- "cards_filled": 96,
+ "kaggle_pictures": 29,
+ "picture_flags": 12,
+ "cards_filled": 113,
  "shots": 282,
  "shorts": 4,
  "verdict": "PASS WITH NOTES",
@@ -16,16 +16,17 @@
   "hook": 9,
   "sync": 9,
   "pacing": 9,
-  "captions": 10,
-  "sound": 9,
-  "accuracy": 10,
+  "captions": 9,
+  "sound": 8,
+  "accuracy": 9,
   "look": 9
  },
- "archive_pictures": 0,
+ "archive_pictures": 1,
  "ai_usage": {
   "calls": 23,
   "by_model": {
-   "gemini-3.5-flash-lite": 23
+   "gemini-3.5-flash-lite": 21,
+   "gemini-3.6-flash": 2
   }
  }
 }
