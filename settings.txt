@@ -24,7 +24,7 @@ VOICE=am_michael
 VOICE_PITCH=0.95
 
 # AI pictures on Modal (free $30/month credit). Hard limits per video keep the cost down.
-MAX_AI_STILLS=36
+MAX_AI_STILLS=50
 MAX_AI_CLIPS=12
 # Estimated Modal cost per video is printed in every report; the build stops before Modal if above this
 MAX_MODAL_DOLLARS=4
@@ -51,6 +51,4 @@ VOICE_SEED=7
 KAGGLE_PARALLEL=2
 KAGGLE_MAX_MINUTES=170
 
-# Deadline mode for the Vincken video (24 Dec 2026): use the 33 Kaggle pictures already made, no waiting on Kaggle
-KAGGLE_SKIP=1
-RETRY_IF_UNDER_MINUTES=0
+MIN_SECONDS_BETWEEN_CARDS=30

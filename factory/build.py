@@ -5,7 +5,7 @@ python -m factory.build <video-folder> [full|preview]
   full    = long video + 4 Shorts + 3 thumbnails + titles/description + Proof folder with all checks
 """
 import hashlib
-import json, os
+import json, re, os
 import shutil
 import sys
 import time
@@ -61,6 +61,12 @@ def main(name, mode="full"):
                                     "shots": [s for s in plan["shots"] if s["end"] > window[0] and s["start"] < window[1]]}
 
     # 3. archive pictures (free licences only) and AI recreations on Modal (cost-capped)
+    remake = folder / "REMAKE.txt"  # owner/reviewer: shot ids whose AI picture must be made again
+    if remake.exists():
+        for sid in re.findall(r"s\d{3}", remake.read_text()):
+            if (folder / "ai" / f"{sid}.png").exists():
+                (folder / "ai" / f"{sid}.png").unlink()
+                log(f"{sid}: picture removed to be made again (REMAKE.txt)")
     if os.environ.get("KAGGLE_API_TOKEN") and mode == "full":
         visuals.kaggle_leftovers(folder)
     credits = visuals.fetch_archive(view["shots"], folder, visuals.era_end_year(script))

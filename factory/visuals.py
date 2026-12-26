@@ -236,11 +236,16 @@ def build_modal_spec(plan, script, max_stills, max_clips):
             uniq[key] = s["id"]
             keep.append(s)
     if len(keep) > max_stills:  # over budget: extra shots reuse the nearest picture as a crop
-        have = [k["id"] for k in keep if k.get("_has_png")]
-        rest = [k for k in keep if k["id"] not in have]
-        free = max(0, max_stills - len(have))
-        step = len(rest) / free if free else 0
-        chosen = set(have[:max_stills]) | ({rest[int(i * step)]["id"] for i in range(free)} if free and rest else set())
+        have = [k["id"] for k in keep if k.get("_has_png")][:max_stills]
+        idx = {k["id"]: i for i, k in enumerate(keep)}
+        chosen = set(have)
+        rest = [k["id"] for k in keep if k["id"] not in chosen]
+        for _ in range(max(0, max_stills - len(chosen))):  # fill the biggest gaps first (e.g. a long ending)
+            if not rest:
+                break
+            best = max(rest, key=lambda r: min([abs(idx[r] - idx[c]) for c in chosen] or [999]))
+            chosen.add(best)
+            rest.remove(best)
         last = None
         for s in ai:
             if s["id"] in chosen:
@@ -293,6 +298,12 @@ def run_modal(spec, folder):
         raise RuntimeError("Modal picture step failed (see _work/modal_log.txt)")
     log(f"Modal finished in {(time.time() - t) / 60:.1f} min")
     return out
+
+
+def young_look(desc):
+    """'German boy aged 12 ..., later seen as an elderly gentleman with spectacles' put an old man into 1944 scenes.
+    Only the look at the time of the story is used."""
+    return re.split(r",?\s*\b(?:later|in later life|as an adult|decades later|in old age)\b", desc, 1, flags=re.I)[0].strip(" ,.")
 
 
 def _kaggle(*args):
@@ -350,13 +361,15 @@ def run_kaggle(spec, folder, plan=None, max_minutes=None):
     max_minutes = max_minutes or int(setting("KAGGLE_MAX_MINUTES", "200"))
     chunk = int(setting("KAGGLE_CHUNK", "8"))
     descs = (plan or {}).get("characters", {})
-    by_key = {re.sub(r"\W+", "_", n): d for n, d in descs.items()}
+    by_key = {re.sub(r"\W+", "_", n): young_look(d) for n, d in descs.items()}
     shots = []
     for sh in spec["shots"]:
-        prompt = sh["prompt"]
+        # "(Avoid this problem: ... eyeglasses ...)" inside a prompt makes the model draw exactly that
+        prompt = re.sub(r"\s*\(Avoid this problem:[^)]*\)", "", sh["prompt"])
         for r in sh.get("refs") or []:
             if r in by_key:
                 prompt += f" The person looks like this: {by_key[r]}."
+        prompt += " Only the people described are in the picture."
         shots.append({"id": sh["id"], "seed": sh["seed"], "prompt": prompt, "style": sh.get("style", "")})
     work, ai = folder / "_work", folder / "ai"
     ai.mkdir(exist_ok=True)
@@ -565,7 +578,15 @@ def fill_empty_cards(plan, folder):
     good = [i for i, x in enumerate(shots) if x.get("file") and (folder / x["file"]).exists() and x.get("kind") != "text"]
     if not good:
         return 0
-    n = 0
+    n, last_card = 0, -999.0
+    gap = float(setting("MIN_SECONDS_BETWEEN_CARDS", "30"))
+    for x in sorted(shots, key=lambda q: q["start"]):  # planned cards too close together become pictures
+        if x.get("type") == "card" and x.get("sub"):
+            if x["start"] - last_card < gap:
+                x["sub"] = ""
+                x["kind"] = "text"
+            else:
+                last_card = x["start"]
     for i, x in enumerate(shots):
         if x.get("type") == "card" and x.get("kind") == "text" and not x.get("sub"):
             prev = shots[i - 1].get("file") if i else None
