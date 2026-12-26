@@ -121,7 +121,19 @@ def plan_story(topic, ledger, notes):
         "and a title that does not start like the recent ones. Topics may share a theme; the story and how it is "
         "told must differ. Name the opening kind in 'opening_kind'.\n"
         f"OUR RECENT VIDEOS:\n{recent_shapes()}\n"
-        'Return JSON {"shape":"","opening_kind":"","opening_question":"","title_options":[""],"scenes":[{"n":1,"beat":"","claims":["C1"],'
+        "STORY FROM RESEARCH (all-channel rule, trial from 27 Dec 2026), do these BEFORE choosing scenes:\n"
+        "1. THEME: one or two words for the feeling under this story (greed, mercy, pride, fear, standing up to the "
+        "strong...). Every scene serves it.\n"
+        "2. EVENT WORTH TELLING: the single biggest moment in the claims (the turn, the choice, the collapse), in one "
+        "sentence.\n"
+        "3. WRITE BACKWARDS: ask what the viewer must know to FEEL that event; keep only those claims, people and "
+        "scenes, cut the rest even if interesting (a shorter true story beats a padded one). Then order what is left "
+        "so it builds toward the event (it may be teased in the opening).\n"
+        "4. ONE MOMENT PER SCENE: give every scene its 'moment' (a surprise, detail, choice or hitting number that "
+        "justifies it). No moment = merge or cut the scene.\n"
+        "Optional: show the theme through 2-3 real people who handle it differently, only as the sources show them.\n"
+        'Return JSON {"theme":"","event_worth_telling":"","shape":"","opening_kind":"","opening_question":"",'
+        '"title_options":[""],"scenes":[{"n":1,"beat":"","moment":"","claims":["C1"],'
         '"mood":"curious","note":"subscribe ask|comment prompt|"}]}', system=rulebook(), temperature=0.8)
 
 
@@ -135,6 +147,9 @@ def write_scenes(topic, ledger, plan, cache=None):
         so_far = " ".join(s["text"] for s in written)[-6000:]
         res = ask(
             f"TOPIC: {topic}\nSTORY SHAPE: {plan.get('shape')}\nOPENING QUESTION: {plan.get('opening_question')}\n"
+            f"THEME: {plan.get('theme', '')}\nEVENT WORTH TELLING (everything builds toward it): "
+            f"{plan.get('event_worth_telling', '')}\n"
+            "Each scene must land its planned 'moment' clearly.\n"
             f"ERA CARD: {ledger.get('era_card')}\nCLAIMS:\n{ledger['claims']}\n\nFULL PLAN:\n{scenes}\n\n"
             f"STORY SO FAR (end):\n{so_far or '(this is the start)'}\n\n"
             f"Write the narration for scenes {batch[0]['n']}–{batch[-1]['n']} only. Follow every storytelling rule: "
@@ -289,7 +304,8 @@ def main(topic, notes=""):
     data = {"topic": topic, "owner_notes": notes, "made": day, "angle": ledger.get("our_angle"),
             "era_card": ledger.get("era_card"), "big_video_angles": ledger.get("big_video_angles"),
             "famous_people": ledger.get("famous_people_in_story", []), "title_options": plan.get("title_options"),
-            "shape": plan.get("shape"), "scores": crit.get("scores"), "words": words, "scenes": scenes,
+            "shape": plan.get("shape"), "theme": plan.get("theme", ""),
+            "event_worth_telling": plan.get("event_worth_telling", ""), "opening_kind": plan.get("opening_kind", ""), "scores": crit.get("scores"), "words": words, "scenes": scenes,
             "status": "draft", "ai_usage": USAGE}
     write_json(folder / "script.json", data)
     with open(folder / "CLAIMS.csv", "w", newline="") as f:

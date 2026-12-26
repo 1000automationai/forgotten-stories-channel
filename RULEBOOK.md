@@ -66,3 +66,6 @@ A big AI channel (567K subscribers) lost monetization on 14 Dec 2026 for this: s
 - Same look and voice is fine; the research, story, information, visuals and purpose must differ in every video.
 - First-draft faults to catch: captions in a corner where nobody looks; music or sound effects competing with the voice.
 - One meaningful improvement per video, not ten at once; check how viewers respond before the next change.
+
+## Story from research (all-channel rule, TRIAL from 27 Dec 2026)
+Before any scene is planned: (1) name the THEME, the feeling under the story; (2) pick the ONE EVENT WORTH TELLING, the biggest moment in the claims; (3) WRITE BACKWARDS: keep only the claims, people and scenes the viewer needs to feel that event, cut the rest even if interesting, then order them to build toward it (it may be teased first); (4) ONE MOMENT PER SCENE: a surprise, detail, choice or hitting number that justifies the scene, or the scene is merged or cut. Optional: show the theme through 2-3 real people who handle it differently, only as sources show them.
