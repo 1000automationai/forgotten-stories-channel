@@ -1,3 +1,4 @@
+import re
 """Editing: every shot always moving, mood colour grade, grain, honest labels, cards, karaoke subtitles,
 picture change 0.12 s before each sentence (SOP Part E). Free: ffmpeg on GitHub's computer."""
 import math
@@ -124,12 +125,17 @@ def segment(shot, folder, work, idx, show_caption):
     frames = max(1, round(d * FPS))
     out = work / "seg" / f"{idx:04d}.mp4"
     out.parent.mkdir(exist_ok=True)
-    grade = moods.grade(shot["mood"]) + ",noise=alls=7:allf=t,vignette=PI/5"
+    if shot.get("type") == "film":  # real film keeps its own light (the mood grade made it murky)
+        grade = "eq=contrast=1.10:brightness=0.03,vignette=PI/6"
+    else:
+        grade = moods.grade(shot["mood"]) + ",noise=alls=7:allf=t,vignette=PI/5"
     label = shot.get("label", "")
     caption = ""
     if show_caption and shot.get("credit"):
         c = shot["credit"]
-        caption = " · ".join(x for x in [c.get("title", "")[:50], c.get("date", "")[:12], c.get("artist", "")[:30]] if x)
+        title = re.sub(r"\.(jpe?g|png|tiff?|gif|djvu|pdf|webm|ogv)$", "", c.get("title", ""), flags=re.I)
+        title = re.sub(r"\s*\b[a-z]{2,4}[ .]?\d[a-z0-9]{4,}\b|\s*\(\d{5,}\)|_", " ", title).strip(" -.,")  # catalog codes
+        caption = " · ".join(x for x in [title[:50], c.get("date", "")[:12], c.get("artist", "")[:30]] if x)
     draw = ""
     if label:
         draw += (f",drawtext=fontfile={FONT}:textfile={_textfile(work, f'l{idx}', label)}:fontsize=30:"
@@ -145,7 +151,8 @@ def segment(shot, folder, work, idx, show_caption):
         vf = (f"setpts={stretch:.3f}*PTS,scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
               f"zoompan=z='1.0+0.05*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
               + grade + draw)
-        cmd = ["ffmpeg", "-v", "error", "-y", "-stream_loop", "3", "-i", src, "-vf", vf, "-frames:v", frames, "-an"]
+        cmd = ["ffmpeg", "-v", "error", "-y", "-stream_loop", "3", "-ss", f"{shot.get('clip_offset', 0.0):.2f}", "-i", src,
+               "-vf", vf, "-frames:v", frames, "-an"]
     else:
         if shot["type"] == "card" or not shot.get("file"):
             base = card(shot, work / f"card_{idx}.png")
@@ -177,8 +184,11 @@ def timeline_shots(shots, total):
 def render_video(plan, folder, work, total, only=None):
     """Builds the picture track (no subtitles yet). only=(t0, t1) renders just that window (preview)."""
     shots = timeline_shots(plan["shots"], total)
-    seen, segs = set(), []
+    seen, segs, played = set(), [], {}
     for i, sh in enumerate(shots):
+        if sh.get("kind") == "clip":  # the same film on two shots in a row continues instead of starting again
+            sh["clip_offset"] = played.get(sh.get("file"), 0.0) % max(float(sh.get("clip_seconds", 5.0)) - 1.0, 1.0)
+            played[sh.get("file")] = played.get(sh.get("file"), 0.0) + (sh["end"] - sh["start"])
         if only and (sh["end"] < only[0] or sh["start"] > only[1]):
             continue
         first = sh.get("file") not in seen

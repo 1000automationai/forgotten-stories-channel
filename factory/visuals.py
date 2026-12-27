@@ -161,12 +161,22 @@ def _arch_path(adir, pick):
     return adir / (re.sub(r"[^A-Za-z0-9]+", "_", pick["title"])[:60] + ".jpg")
 
 
+# Claude's own limit: photos of famous public figures are never placed automatically (the owner places them himself)
+FAMOUS = re.compile(r"(big three|yalta|potsdam conference|tehran conference|churchill|roosevelt|truman|stalin|hitler|"
+                    r"mussolini|eisenhower|patton|montgomery|de gaulle|himmler|goebbels|g[oö]ring|rommel|macarthur|"
+                    r"bradley|zhukov|hirohito|tojo|franco|kaiser wilhelm|wilhelm ii|lenin|trotsky|president|"
+                    r"prime minister|chancellor|general of the army|field marshal)", re.I)
+
+
 def fetch_archive(shots, folder, era_end=None, banned=None, used=None):
     """Find a free-licence picture for every archive shot. Pictures that failed a check (banned) are never used
     again, and a picture already used elsewhere is only picked again when the search has nothing new."""
     adir = folder / "archive"
     adir.mkdir(exist_ok=True)
     banned = banned if banned is not None else set()
+    ban_file = folder / "BANNED.txt"  # reviewer: archive pictures that must never be used in this video
+    if ban_file.exists():
+        banned |= {ln.strip() for ln in ban_file.read_text().splitlines() if ln.strip() and not ln.startswith("#")}
     used = used if used is not None else {}
     cache, credits = {}, []
     for sh in shots:
@@ -176,7 +186,8 @@ def fetch_archive(shots, folder, era_end=None, banned=None, used=None):
         if q not in cache:
             cache[q] = commons_search(q)
             time.sleep(1.5)
-        cands = [c for c in cache[q] if str(_arch_path(adir, c).relative_to(folder)) not in banned]
+        cands = [c for c in cache[q] if str(_arch_path(adir, c).relative_to(folder)) not in banned
+                 and not FAMOUS.search(" ".join(str(c.get(k) or "") for k in ("title", "description")))]
         if era_end and setting("NO_MODERN_PHOTOS", "0") == "1":  # e.g. a 1950s jet in a 1944 story
             def _yr(c):
                 m = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", c.get("date") or c.get("title") or "")
@@ -332,6 +343,11 @@ def run_cloudflare(spec, folder, plan=None):
             if r in by_key:
                 prompt += f" The person looks like this: {by_key[r]}."
         prompt += " Only the people described are in the picture. " + sh.get("style", "")
+        # review 27 Dec 2026: soldiers came out as old men and snow had red stains — describe what we want instead
+        if re.search(r"soldier|infantry|troops|\bmen\b|\bgi\b", prompt, re.I) and not re.search(r"\b(old|elderly|aged|later)\b", sh["prompt"], re.I):
+            prompt += " " + setting("SOLDIER_AGE", "The soldiers are young men aged eighteen to twenty-two, with smooth young faces.")
+        if re.search(r"snow", prompt, re.I):
+            prompt += " The snow is clean and pure white."
         try:
             cf_pictures.make(prompt, png, sh.get("seed"), setting("CF_MODEL", "") or None,
                              int(setting("AI_WIDTH", "1664")), int(setting("AI_HEIGHT", "928")))
