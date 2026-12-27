@@ -131,7 +131,7 @@ def segment(shot, folder, work, idx, show_caption):
         grade = moods.grade(shot["mood"]) + ",noise=alls=7:allf=t,vignette=PI/5"
     label = shot.get("label", "")
     caption = ""
-    if show_caption and shot.get("credit"):
+    if show_caption and shot.get("credit") and shot.get("type") == "archive":  # never an archive credit on an AI picture
         c = shot["credit"]
         title = re.sub(r"\.(jpe?g|png|tiff?|gif|djvu|pdf|webm|ogv)$", "", c.get("title", ""), flags=re.I)
         title = re.sub(r"\s*\b[a-z]{2,4}[ .]?\d[a-z0-9]{4,}\b|\s*\(\d{5,}\)|_", " ", title).strip(" -.,")  # catalog codes
