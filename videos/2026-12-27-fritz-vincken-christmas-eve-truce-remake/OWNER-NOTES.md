@@ -3,3 +3,4 @@
 - 2026-12-27: owner rejected the first Vincken video: storytelling too hard for someone new to history, pictures not matching the voice, poor editing, wants AI video clips. Decided: 15-20 min videos, 2 long videos a week, remake Vincken first.
 - 2026-12-27: Claude rewrote the script for first-time learners (plain-words background on WW2 and the Battle of the Bulge first, one idea per sentence, every term explained, details only from the claim ledger; Fritz's memory hedged). Awaiting owner approval by ear (audio test).
 - 2026-12-27 06:00 IST: owner approved the new story by ear ("Perfect"); only change: narration about 1.10x faster (VOICE_TEMPO=1.10, all channels' Forgotten Stories videos).
+- 2026-12-27: build 'preview' started by the owner, script approved = yes
