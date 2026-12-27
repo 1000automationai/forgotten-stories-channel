@@ -253,9 +253,17 @@ def narrate(scenes, out_dir, voice=None, scene_gap=0.45):
     sf.write(raw, np.concatenate(pieces), SR)
     pitch = float(setting("VOICE_PITCH", "0.95")) if engine != "gemini" else 1.0
     deepen = f"asetrate={SR}*{pitch},aresample={SR},atempo={1 / pitch:.5f}," if pitch != 1.0 else ""
-    run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", deepen + "bass=g=2:f=120,loudnorm=I=-16:TP=-1.5",
+    tempo = float(setting("VOICE_TEMPO", "1.0"))  # owner 27 Dec 2026: narration 1.10x faster (pitch unchanged)
+    speedup = f"atempo={tempo:.4f}," if abs(tempo - 1.0) > 0.001 else ""
+    run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", deepen + speedup + "bass=g=2:f=120,loudnorm=I=-16:TP=-1.5",
          "-ar", "48000", "-ac", "1", out_dir / "voice.wav"])
     raw.unlink()
+    if speedup:  # every word and scene time moves with the faster voice, so pictures and subtitles stay in sync
+        t /= tempo
+        for w in words:
+            w["s"], w["e"] = round(w["s"] / tempo, 3), round(w["e"] / tempo, 3)
+        for sc in scene_times:
+            sc["start"], sc["end"] = round(sc["start"] / tempo, 3), round(sc["end"] / tempo, 3)
     total_words = sum(len(s["text"].split()) for s in scenes)
     wpm = total_words / (t / 60)
     timeline = {"duration": round(t, 2), "wpm": round(wpm, 1), "scenes": scene_times,
