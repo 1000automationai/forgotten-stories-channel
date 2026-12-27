@@ -83,7 +83,21 @@ def commons_videos(query, n=12):
     return found
 
 
-def search(queries, max_videos=4, max_mb=400):
+ARCHIVE_SOURCE = re.compile(r"(national archives|nara|signal corps|111-adc|library of congress|army pictorial|"
+                            r"imperial war museum|bundesarchiv|ushmm|holocaust memorial|navy|marine corps|"
+                            r"office of war information|universal newsreel)", re.I)
+
+
+def film_year(v):
+    """The year the film was shot: the archive's date field first (a 2024 ceremony video may say 1944 in its title)."""
+    for text in (v.get("date", ""), v["title"]):
+        years = [int(y) for y in re.findall(r"\b(18[89]\d|19\d\d|20\d\d)\b", text)]
+        if years:
+            return max(years) if text is v.get("date", "") else min(years)
+    return None
+
+
+def search(queries, max_videos=4, max_mb=400, era_end=None):
     seen, out = set(), []
     for q in queries:
         for v in commons_videos(q):
@@ -91,10 +105,23 @@ def search(queries, max_videos=4, max_mb=400):
                 continue
             if v["seconds"] and v["seconds"] < 8:
                 continue
+            if v["height"] > v["width"]:  # phone video: never period film
+                continue
+            yr = film_year(v)
+            if era_end and yr and yr > era_end + 5:
+                log(f"  skip (modern, {yr}) {v['title']}")
+                continue
+            blob = " ".join([v["title"], v["description"], v["author"], v["credit"]])
+            # free-licence copies uploaded by private people may be someone's re-edit: only archive copies, unless
+            # the film itself is marked public domain
+            if not ARCHIVE_SOURCE.search(blob) and not re.search(r"public domain|^pd|cc0", v["licence"], re.I):
+                log(f"  skip (not an archive copy) {v['title']}")
+                continue
+            v["archive"] = bool(ARCHIVE_SOURCE.search(blob))
             seen.add(v["title"])
             out.append(v)
         time.sleep(1.5)
-    out.sort(key=lambda v: -(v["width"] * v["height"]))
+    out.sort(key=lambda v: (not v.get("archive"), -(v["width"] * v["height"])))
     return out[:max_videos * 3]
 
 
@@ -191,6 +218,9 @@ def pick_moments(path, v, scene, workdir, want=2, seg=6.0):
                 "You are a strict film researcher for an advertiser-friendly history documentary. The numbered tiles "
                 "are frames from a real archive film. Film description from the archive: "
                 f"\"{v.get('description', '')[:400]}\". The narrator says: \"{scene['words'][:600]}\".\n"
+                f"The story happens in: {scene.get('era', 'the period the sentence describes')}.\n"
+                "First decide: is this GENUINE PERIOD FILM shot at that time (old black-and-white or early colour "
+                "film), not a modern video, re-enactment, ceremony, interview or museum? If not, return no picks.\n"
                 "Pick up to 4 tiles whose moment would be a good, honest picture for that sentence (same kind of "
                 "place, period and event). NEVER pick a tile that shows: dead or badly wounded people, blood; any "
                 "swastika or other Nazi symbol in clear view; a title card, text card, clapperboard, film leader, "
@@ -218,10 +248,22 @@ def pick_moments(path, v, scene, workdir, want=2, seg=6.0):
 CROP_16_9 = "crop='min(iw,ih*16/9)':'min(ih,iw*9/16)'"
 
 
+def black_bars(path, start, seg):
+    """Archive HD transfers often put the old 4:3 picture inside black side bars: find the real picture."""
+    r = subprocess.run(["ffmpeg", "-ss", f"{start:.2f}", "-i", str(path), "-t", f"{seg:.2f}", "-vf",
+                        "cropdetect=limit=40:round=2:reset=0", "-f", "null", "-"], capture_output=True, text=True)
+    found = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", r.stderr)
+    if not found:
+        return ""
+    w, h, x, y = map(int, found[-1])
+    return f"crop={w}:{h}:{x}:{y}," if w > 200 and h > 150 else ""
+
+
 def cut_raw(path, start, seg, out):
-    """The untouched piece of the original film (only cut to 16:9 and steadied to 24 frames a second)."""
+    """The untouched piece of the original film (black bars removed, cut to 16:9, steadied to 24 frames a second)."""
+    bars = black_bars(path, start, seg)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.2f}", "-i", str(path), "-t", f"{seg:.2f}",
-                    "-vf", f"yadif=deint=interlaced,{CROP_16_9},fps=24", "-an", "-c:v", "libx264", "-crf", "12",
+                    "-vf", f"yadif=deint=interlaced,{bars}{CROP_16_9},fps=24", "-an", "-c:v", "libx264", "-crf", "12",
                     "-preset", "veryfast", "-pix_fmt", "yuv420p", str(out)], check=True)
     return out
 
@@ -237,7 +279,8 @@ def find(spec_path, outdir):
     for scene in spec["scenes"]:
         log(f"== {scene['id']}: {scene['words'][:80]}")
         got = 0
-        for v in search(scene["queries"], max_videos=spec.get("films_per_scene", 3)):
+        scene.setdefault("era", spec.get("era", ""))
+        for v in search(scene["queries"], max_videos=spec.get("films_per_scene", 3), era_end=spec.get("era_end")):
             if got >= scene.get("clips", 2):
                 break
             log(f"  film: {v['title']} ({v['licence']}, {v['width']}x{v['height']}, {v['seconds']:.0f}s)")

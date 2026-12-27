@@ -1,18 +1,51 @@
 {
-  "seconds": 6,
-  "films_per_scene": 3,
-  "scenes": [
-    {"id": "s01", "clips": 2,
-     "words": "Between nineteen thirty-nine and nineteen forty-five, much of the world was at war. We call it the Second World War.",
-     "queries": ["111-adc France 1944", "Signal Corps World War II Europe 1944", "111-adc troops 1944"]},
-    {"id": "s02", "clips": 3,
-     "words": "On the morning of December sixteenth, nineteen forty-four, the German army launched a surprise attack through a thick, hilly, snowy forest called the Ardennes. The American soldiers there were caught by surprise.",
-     "queries": ["Battle of the Bulge", "Ardennes 1944", "111-adc Belgium snow", "111-adc Bastogne", "111-adc Luxembourg"]},
-    {"id": "s03", "clips": 2,
-     "words": "Fritz and his mother came from the city of Aachen, on Germany's western edge. Bombs had destroyed their home.",
-     "queries": ["111-adc Aachen", "Aachen 1944"]},
-    {"id": "s04", "clips": 2,
-     "words": "For eight days, the sound of artillery shook the forest. Artillery means big guns that fire shells from far away.",
-     "queries": ["111-adc artillery", "105mm howitzer 1944", "111-adc field artillery"]}
-  ]
+ "seconds": 6,
+ "films_per_scene": 3,
+ "scenes": [
+  {
+   "id": "s01",
+   "clips": 2,
+   "words": "Between nineteen thirty-nine and nineteen forty-five, much of the world was at war. We call it the Second World War.",
+   "queries": [
+    "111-adc France 1944",
+    "Signal Corps World War II Europe 1944",
+    "111-adc troops 1944"
+   ]
+  },
+  {
+   "id": "s02",
+   "clips": 3,
+   "words": "On the morning of December sixteenth, nineteen forty-four, the German army launched a surprise attack through a thick, hilly, snowy forest called the Ardennes. The American soldiers there were caught by surprise.",
+   "queries": [
+    "111-adc Belgium",
+    "111-adc Bastogne",
+    "111-adc Ardennes",
+    "Battle of the Bulge 1944 film",
+    "111-adc Luxembourg",
+    "The Enemy Strikes 1945"
+   ]
+  },
+  {
+   "id": "s03",
+   "clips": 2,
+   "words": "Fritz and his mother came from the city of Aachen, on Germany's western edge. Bombs had destroyed their home.",
+   "queries": [
+    "111-adc Aachen",
+    "Aachen 1944"
+   ]
+  },
+  {
+   "id": "s04",
+   "clips": 2,
+   "words": "For eight days, the sound of artillery shook the forest. Artillery means big guns that fire shells from far away.",
+   "queries": [
+    "111-adc howitzer",
+    "111-adc artillery fires",
+    "111-adc 155mm",
+    "111-adc field artillery"
+   ]
+  }
+ ],
+ "era": "Europe in World War II, 1939-1945 (Battle of the Bulge, December 1944, snowy Ardennes forest)",
+ "era_end": 1945
 }
