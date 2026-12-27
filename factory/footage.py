@@ -49,13 +49,13 @@ def commons_videos(query, n=12):
             r = requests.get(COMMONS, headers=UA, timeout=40, params={
                 "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
                 "gsrsearch": f"{query} filetype:video", "gsrlimit": n, "prop": "imageinfo",
-                "iiprop": "url|extmetadata|size|mime", "maxlag": 5})
-            if r.status_code == 200 and "error" not in r.text[:200]:
+                "iiprop": "url|extmetadata|size|mime"})
+            if r.status_code == 200 and '"error"' not in r.text[:300]:
                 break
-            log(f"commons {r.status_code} for '{query}' (retrying)")
+            log(f"commons {r.status_code} for '{query}': {r.text[:160]!r} (retrying)")
         except Exception as e:
             log("commons search failed", query, e)
-        time.sleep(5 * (attempt + 1))
+        time.sleep(10 * (attempt + 1))
     else:
         return []
     found = []
@@ -323,11 +323,11 @@ def plan_spec(folder, out_json):
     res = ask(
         f"ERA CARD: {script.get('era_card')}\nYou are the film researcher of a history documentary. Our rule: show REAL "
         "archive film wherever it honestly fits (public events, places, armies, cities, weather, daily life of the "
-        "period); private moments nobody filmed stay AI recreations. Real film exists only after about 1895.\n"
+        "period); private moments nobody filmed stay AI recreations: NEVER plan film for a scene that tells the story's own private moment (e.g. people inside a house, a conversation, a named person's action) — only for background, context, places and big public events. Every real place, city or event the script names is worth a search (e.g. a city in ruins). Real film exists only after about 1895.\n"
         "For every scene below decide if real film could show part of it. If yes, give: the part of the narration it "
-        "would show (copy the words), 3-6 short searches for Wikimedia Commons video files (Commons holds many US "
+        "would show (copy the words), 4-6 SHORT searches (2-3 words each: Commons needs every word to match) for Wikimedia Commons video files (Commons holds many US "
         "National Archives films: US Army Signal Corps films from Europe 1942-45 are titled like '111-adc-2654 Aachen "
-        "Germany', so add searches like '111-adc Belgium'; also 'Universal Newsreel <subject>'; place names and years "
+        "Germany', so add searches like '111-adc Belgium', '111-adc Aachen'; also 'Universal Newsreel <subject>'; place names and years "
         "help), and how many different 6-second clips it needs (about one per 12 seconds of the scene, max 5).\n"
         'Return JSON {"era":"one line: period and place","era_end":1945,"scenes":[{"scene":2,"film":true,'
         '"words":"","queries":[""],"clips":3}]}\n\nSCENES (scene number | seconds | text):\n' + lines,

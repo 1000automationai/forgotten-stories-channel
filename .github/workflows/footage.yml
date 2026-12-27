@@ -92,7 +92,7 @@ jobs:
           pip install -q requests pillow
           mkdir -p up && python -m factory.footage compare ft/raw up cmp || true
           mkdir -p pkg/footage/clips && cp up/*.mp4 pkg/footage/clips/ 2>/dev/null || true
-          cp -r ft/SOURCES.csv ft/check ft/spec.json pkg/footage/
+          cp -r ft/SOURCES.csv ft/spec.json pkg/footage/ && (cp -r ft/check pkg/footage/ 2>/dev/null || true)
           (cd pkg && zip -qr ../footage.zip footage)
           ls -la pkg/footage/clips
           gh release delete "footage-$F" -y --cleanup-tag || true
