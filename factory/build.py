@@ -72,7 +72,10 @@ def main(name, mode="full"):
                 log(f"{sid}: picture removed to be made again (REMAKE.txt)")
     if os.environ.get("KAGGLE_API_TOKEN") and mode == "full":
         visuals.kaggle_leftovers(folder)
-    credits = visuals.fetch_archive(view["shots"], folder, visuals.era_end_year(script))
+    from factory import footage  # owner 27 Dec 2026: real archive film first, restored and upscaled by us
+    film_credits = footage.attach(view, folder)
+    report["archive_film_shots"] = sum(1 for s in view["shots"] if s.get("type") == "film")
+    credits = visuals.fetch_archive(view["shots"], folder, visuals.era_end_year(script)) + film_credits
     for s in view["shots"]:  # a picture made by an earlier build is used again (Kaggle time is precious)
         if (folder / "ai" / f"{s['id']}.png").exists():
             if s["type"] == "archive" and s.get("fallback_ai"):

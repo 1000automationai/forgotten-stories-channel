@@ -139,8 +139,9 @@ def segment(shot, folder, work, idx, show_caption):
                  "fontcolor=white@0.9:x=48:y=h-150:box=1:boxcolor=black@0.5:boxborderw=10")
     if shot.get("kind") == "clip":
         src = folder / shot["file"]
-        clip_len = 5.0
-        stretch = min(1.6, max(1.0, d / clip_len))
+        clip_len = float(shot.get("clip_seconds", 5.0))
+        # real archive film plays at its true speed (slow motion would look fake); AI clips may stretch a little
+        stretch = 1.0 if shot.get("type") == "film" else min(1.6, max(1.0, d / clip_len))
         vf = (f"setpts={stretch:.3f}*PTS,scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
               f"zoompan=z='1.0+0.05*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
               + grade + draw)

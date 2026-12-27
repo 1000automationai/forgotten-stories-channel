@@ -1,0 +1,100 @@
+name: 3a - Real archive film for a video (find + AI restore)
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "Video folder name (in videos/)"
+        required: true
+      height:
+        description: "Output height: 1080 = full HD, 2160 = 4K"
+        default: "1080"
+
+permissions:
+  contents: write
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Research wing - plan, search, pick moments, cut raw clips
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-dejavu-core > /dev/null
+          pip install -q requests pillow
+          python -m factory.footage plan "videos/${{ inputs.folder }}" spec.json
+          cat spec.json
+          python -m factory.footage find spec.json ft
+          cp spec.json ft/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw
+          path: |
+            ft/raw
+            ft/check
+            ft/SOURCES.csv
+            ft/spec.json
+
+  upscale:
+    needs: find
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: raw
+          path: ft
+      - name: AI restore (Real-ESRGAN, free CPU)
+        env:
+          FOOTAGE_HEIGHT: ${{ inputs.height }}
+        run: |
+          mkdir -p up
+          [ -n "$(ls ft/raw 2>/dev/null)" ] || exit 0
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          pip install -q requests pillow numpy
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          python -m factory.footage upscale ft/raw up ${{ matrix.part }} 20
+      - uses: actions/upload-artifact@v4
+        with:
+          name: up-${{ matrix.part }}
+          path: up
+          if-no-files-found: ignore
+
+  publish:
+    needs: upscale
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: raw
+          path: ft
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: up-*
+          path: up
+          merge-multiple: true
+      - name: Package for the build + before/after for the owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          F: ${{ inputs.folder }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-dejavu-core zip > /dev/null
+          pip install -q requests pillow
+          mkdir -p up && python -m factory.footage compare ft/raw up cmp || true
+          mkdir -p pkg/footage/clips && cp up/*.mp4 pkg/footage/clips/ 2>/dev/null || true
+          cp -r ft/SOURCES.csv ft/check ft/spec.json pkg/footage/
+          (cd pkg && zip -qr ../footage.zip footage)
+          ls -la pkg/footage/clips
+          gh release delete "footage-$F" -y --cleanup-tag || true
+          gh release create "footage-$F" footage.zip ft/SOURCES.csv $(ls cmp/before-after-frames.jpg 2>/dev/null) \
+            --title "Real archive film: $F" --notes "Public-domain archive film, restored by us (Real-ESRGAN). The build uses footage.zip." --prerelease

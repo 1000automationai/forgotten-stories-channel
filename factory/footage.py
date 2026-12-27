@@ -225,8 +225,11 @@ def pick_moments(path, v, scene, workdir, want=2, seg=6.0):
                 "place, period and event). NEVER pick a tile that shows: dead or badly wounded people, blood; any "
                 "swastika or other Nazi symbol in clear view; a title card, text card, clapperboard, film leader, "
                 "a blank or very dark frame. Score each 1-10 for how well it fits.\n"
-                'Return JSON {"picks":[{"tile":3,"score":8,"what":"short description of what is shown"}]}',
+                "Also give the film's real place and date from the archive description as a short on-screen label, "
+                'e.g. "AACHEN, GERMANY · OCT 1944" (just the year if the place is unknown, empty if both unknown).\n'
+                'Return JSON {"label":"","picks":[{"tile":3,"score":8,"what":"short description of what is shown"}]}',
                 images=[sheet_path], kind="check", temperature=0.1, quiet_fail=True, want_json=True)
+            v["label"] = (res or {}).get("label", "") or v.get("label", "")
             for p in sorted((res or {}).get("picks", []), key=lambda p: -p.get("score", 0)):
                 k = int(p.get("tile", 0)) - 1
                 if k in usable and p.get("score", 0) >= 6:
@@ -293,7 +296,8 @@ def find(spec_path, outdir):
                 cid = f"{scene['id']}-c{n:02d}"
                 cut_raw(path, start, seg, out / "raw" / f"{cid}.mp4")
                 rows.append({"clip": cid, "scene": scene["id"], "start_s": f"{start:.1f}", "seconds": seg,
-                             "shows": what, "fit_score": score, "film": v["title"], "page": v["page"],
+                             "shows": what, "fit_score": score, "label": v.get("label", ""),
+                             "year": film_year(v) or "", "film": v["title"], "page": v["page"],
                              "licence": v["licence"], "date": v["date"], "author": v["author"],
                              "credit": v["credit"], "archive_description": v["description"][:300]})
                 got += 1
@@ -306,6 +310,70 @@ def find(spec_path, outdir):
         w.writerows(rows)
     log(f"found {len(rows)} clips")
     return rows
+
+
+# ------------------------------------------------------------------ for a real video
+def plan_spec(folder, out_json):
+    """The research wing: read the approved script and decide, scene by scene, where real film can honestly show what
+    is said (public events, places, the war, daily life of the period), and how to search for it."""
+    from factory.common import ask, read_json
+    script = read_json(Path(folder) / "script.json")
+    lines = "\n".join(f"{sc.get('n', i + 1)} | {len(sc['text'].split()) / 2.6:.0f}s | {sc['text'][:700]}"
+                      for i, sc in enumerate(script["scenes"]))
+    res = ask(
+        f"ERA CARD: {script.get('era_card')}\nYou are the film researcher of a history documentary. Our rule: show REAL "
+        "archive film wherever it honestly fits (public events, places, armies, cities, weather, daily life of the "
+        "period); private moments nobody filmed stay AI recreations. Real film exists only after about 1895.\n"
+        "For every scene below decide if real film could show part of it. If yes, give: the part of the narration it "
+        "would show (copy the words), 3-6 short searches for Wikimedia Commons video files (Commons holds many US "
+        "National Archives films: US Army Signal Corps films from Europe 1942-45 are titled like '111-adc-2654 Aachen "
+        "Germany', so add searches like '111-adc Belgium'; also 'Universal Newsreel <subject>'; place names and years "
+        "help), and how many different 6-second clips it needs (about one per 12 seconds of the scene, max 5).\n"
+        'Return JSON {"era":"one line: period and place","era_end":1945,"scenes":[{"scene":2,"film":true,'
+        '"words":"","queries":[""],"clips":3}]}\n\nSCENES (scene number | seconds | text):\n' + lines,
+        temperature=0.3, kind="check")
+    spec = {"seconds": 6, "films_per_scene": 3, "era": res.get("era", ""), "era_end": res.get("era_end"),
+            "scenes": [{"id": f"sc{int(x['scene']):02d}", "words": x.get("words") or "", "queries": x["queries"][:6],
+                        "clips": max(1, min(5, int(x.get("clips", 2))))}
+                       for x in res.get("scenes", []) if x.get("film") and x.get("queries")]}
+    Path(out_json).write_text(json.dumps(spec, indent=1))
+    log(f"real film planned for {len(spec['scenes'])} of {len(script['scenes'])} scenes")
+    return spec
+
+
+def attach(view, folder):
+    """Put our restored real film on the shots of the scenes it belongs to (instead of an AI picture or a still).
+    Each clip is used once; name/date/quote cards and the main characters' scenes are left alone."""
+    import csv as _csv
+    fdir = Path(folder) / "footage"
+    src = fdir / "SOURCES.csv"
+    if not src.exists():
+        return []
+    rows = [r for r in _csv.DictReader(open(src)) if (fdir / "clips" / f"{r['clip']}.mp4").exists()]
+    by_scene = {}
+    for r in sorted(rows, key=lambda r: -float(r.get("fit_score") or 0)):
+        by_scene.setdefault(int(r["scene"].lstrip("sc")), []).append(r)
+    credits, used = [], 0
+    for sh in view["shots"]:
+        free = by_scene.get(int(sh.get("scene", -1)) if str(sh.get("scene", "")).isdigit() else -1)
+        if not free or sh["type"] == "card" or sh.get("character"):
+            continue
+        r = free.pop(0)
+        year = (r.get("year") or "").strip()
+        label = "ARCHIVE FILM · " + (r.get("label") or year).upper() if (r.get("label") or year) else "ARCHIVE FILM"
+        sh.update(type="film", kind="clip", file=f"footage/clips/{r['clip']}.mp4", label=label[:60], credit=None,
+                  clip_seconds=float(r.get("seconds") or 6), motion=False)
+        sh.pop("same_as", None)
+        used += 1
+        credits.append({"title": r["film"].rsplit(".", 1)[0], "artist": r.get("author") or "US National Archives",
+                        "licence": r.get("licence", ""), "page": r.get("page", ""), "date": r.get("date", "")})
+    seen, uniq = set(), []
+    for c in credits:  # one credit line per film, not per clip
+        if c["title"] not in seen:
+            seen.add(c["title"])
+            uniq.append(c)
+    log(f"real archive film on {used} shots ({len(uniq)} films)")
+    return uniq
 
 
 # ------------------------------------------------------------------ AI upscaling (Real-ESRGAN general x4 v3)
@@ -422,7 +490,9 @@ def compare(rawdir, updir, outdir):
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    if cmd == "find":
+    if cmd == "plan":
+        plan_spec(sys.argv[2], sys.argv[3])
+    elif cmd == "find":
         find(sys.argv[2], sys.argv[3])
     elif cmd == "upscale":
         upscale_part(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], int(os.getenv("FOOTAGE_HEIGHT", "1080")))
