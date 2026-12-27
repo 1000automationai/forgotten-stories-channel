@@ -1,0 +1,92 @@
+name: 6 - Archive film test (find + AI restore)
+
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: "Search list (JSON file in the repo)"
+        default: factory/footage_test_spec.json
+      height:
+        description: "Output height: 1080 = full HD, 2160 = 4K"
+        default: "1080"
+
+permissions:
+  contents: write
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find real film, pick the moments, cut raw clips
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-dejavu-core > /dev/null
+          pip install -q requests pillow
+          python -m factory.footage find "${{ inputs.spec }}" ft
+          ls -la ft/raw
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw
+          path: |
+            ft/raw
+            ft/check
+            ft/SOURCES.csv
+
+  upscale:
+    needs: find
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: raw
+          path: ft
+      - name: AI restore (Real-ESRGAN, free CPU)
+        env:
+          FOOTAGE_HEIGHT: ${{ inputs.height }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          pip install -q requests pillow numpy
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          python -m factory.footage upscale ft/raw up ${{ matrix.part }} 9
+          mkdir -p up && ls -la up
+      - uses: actions/upload-artifact@v4
+        with:
+          name: up-${{ matrix.part }}
+          path: up
+          if-no-files-found: ignore
+
+  show:
+    needs: upscale
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: raw
+          path: ft
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: up-*
+          path: up
+          merge-multiple: true
+      - name: Before / after for the owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-dejavu-core zip > /dev/null
+          pip install -q requests pillow
+          python -m factory.footage compare ft/raw up cmp
+          zip -qr footage_test.zip cmp up ft/SOURCES.csv ft/check
+          ls -la cmp
+          gh release delete footage-test -y --cleanup-tag || true
+          gh release create footage-test footage_test.zip cmp/before-after-frames.jpg ft/SOURCES.csv \
+            --title "Archive film test" --notes "Real archive film, restored by us" --prerelease
