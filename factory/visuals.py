@@ -311,6 +311,43 @@ def young_look(desc):
     return re.split(r",?\s*\b(?:later|in later life|as an adult|decades later|in old age)\b", desc, 1, flags=re.I)[0].strip(" ,.")
 
 
+def run_cloudflare(spec, folder, plan=None):
+    """Main free picture route since 27 Dec 2026: our Cloudflare Worker fs-pictures (FLUX.2 klein 4B, full size,
+    ~5 s a picture, ~60 a day free). Pictures already made are kept. Returns (made_now, missing, allowance_used_up)."""
+    from . import cf_pictures
+    descs = (plan or {}).get("characters", {})
+    by_key = {re.sub(r"\W+", "_", n): young_look(d) for n, d in descs.items()}
+    ai = folder / "ai"
+    ai.mkdir(exist_ok=True)
+    made, missing, used_up = 0, [], False
+    for sh in spec["shots"]:
+        png = ai / f"{sh['id']}.png"
+        if png.exists():
+            continue
+        if used_up:
+            missing.append(sh["id"])
+            continue
+        prompt = re.sub(r"\s*\(Avoid this problem:[^)]*\)", "", sh["prompt"])
+        for r in sh.get("refs") or []:
+            if r in by_key:
+                prompt += f" The person looks like this: {by_key[r]}."
+        prompt += " Only the people described are in the picture. " + sh.get("style", "")
+        try:
+            cf_pictures.make(prompt, png, sh.get("seed"), setting("CF_MODEL", "") or None,
+                             int(setting("AI_WIDTH", "1664")), int(setting("AI_HEIGHT", "928")))
+            made += 1
+        except RuntimeError as e:
+            msg = str(e)
+            if "4006" in msg or "daily" in msg.lower() or "neuron" in msg.lower():
+                used_up = True
+                log("Cloudflare free allowance used up for today:", msg[:200])
+            else:
+                log(f"{sh['id']}: picture failed: {msg[:200]}")
+            missing.append(sh["id"])
+    log(f"Cloudflare: {made} new pictures, {len(missing)} still missing")
+    return made, missing, used_up
+
+
 def _kaggle(*args):
     p = subprocess.run(["kaggle", "kernels", *args], capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr

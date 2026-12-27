@@ -24,8 +24,8 @@ VOICE=am_michael
 VOICE_PITCH=0.95
 
 # AI pictures on Modal (free $30/month credit). Hard limits per video keep the cost down.
-MAX_AI_STILLS=50
-MAX_AI_CLIPS=12
+MAX_AI_STILLS=120
+MAX_AI_CLIPS=0
 # Estimated Modal cost per video is printed in every report; the build stops before Modal if above this
 MAX_MODAL_DOLLARS=4
 
@@ -53,9 +53,9 @@ KAGGLE_MAX_MINUTES=170
 
 MIN_SECONDS_BETWEEN_CARDS=30
 
-# 26 Dec 2026: Kaggle jobs stayed 'running' for 3 h and made nothing (GPU quota likely used up). Build with the pictures we have.
-KAGGLE_SKIP=1
-RETRY_IF_UNDER_MINUTES=0
 NO_MODERN_PHOTOS=1
 # Owner 27 Dec 2026: narration a little faster
 VOICE_TEMPO=1.10
+# Owner 27 Dec 2026: pictures from Cloudflare (worker fs-pictures, FLUX.2 klein 4B), ~1 per sentence; clips come later
+PICTURE_ROUTE=cloudflare
+PREVIEW_FIRST_SECONDS=60

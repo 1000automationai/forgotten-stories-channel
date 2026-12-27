@@ -56,7 +56,10 @@ def main(name, mode="full"):
         plan = visuals.plan_shots(script, sents)
         plan["voice_hash"] = sh
         write_json(work / "plan.json", plan)
-    window = busiest_window(plan["shots"]) if mode == "preview" else None
+    if mode == "preview" and setting("PREVIEW_FIRST_SECONDS", ""):  # owner 27 Dec 2026: check the first minute
+        window = (0.0, float(setting("PREVIEW_FIRST_SECONDS")))
+    else:
+        window = busiest_window(plan["shots"]) if mode == "preview" else None
     view = plan if not window else {"characters": plan["characters"],
                                     "shots": [s for s in plan["shots"] if s["end"] > window[0] and s["start"] < window[1]]}
 
@@ -79,6 +82,8 @@ def main(name, mode="full"):
     max_st, max_cl = int(setting("MAX_AI_STILLS", "45")), int(setting("MAX_AI_CLIPS", "12"))
     spec = visuals.build_modal_spec(view, script, max_st, max_cl)
     limit = float(setting("MAX_MODAL_DOLLARS", "4"))
+    if setting("PICTURE_ROUTE", "cloudflare") == "cloudflare":
+        limit = 1e9  # Cloudflare's free daily allowance, no money spent; the Modal cost cap does not apply
     while visuals.estimate_cost(spec) > limit and (max_cl > 0 or max_st > 10):
         max_cl, max_st = (max_cl - 2, max_st) if max_cl > 0 else (max_cl, max_st - 5)
         for s in view["shots"]:
@@ -90,7 +95,19 @@ def main(name, mode="full"):
     if spec["shots"]:
         if read_json(work / "modal_done.json") != _hash(spec):
             try:
-                if os.environ.get("KAGGLE_API_TOKEN"):  # free route first (owner, 23 Dec 2026); Modal only if it fails
+                if setting("PICTURE_ROUTE", "cloudflare") == "cloudflare":  # owner 27 Dec 2026: Cloudflare first
+                    made, missing, used_up = visuals.run_cloudflare(spec, folder, view)
+                    report["cloudflare_pictures"] = made
+                    if missing and used_up and mode == "full":
+                        # quality first: never build the video with missing pictures; the saved pictures stay
+                        report["pictures_missing"] = len(missing)
+                        write_json(work / "report_partial.json", report)
+                        raise SystemExit(f"PICTURES NOT FINISHED: {len(missing)} of {len(spec['shots'])} still to make. "
+                                         "Cloudflare's free daily allowance is used up; run the full build again after "
+                                         "00:00 UTC (05:30 India time). Pictures made so far are kept.")
+                    if missing:
+                        log("pictures still missing (they become the nearest story picture):", missing)
+                elif os.environ.get("KAGGLE_API_TOKEN"):  # Kaggle (23 Dec 2026); Modal only if it fails
                     try:
                         report["kaggle_pictures"] = visuals.run_kaggle(spec, folder, view)
                     except RuntimeError as ke:
