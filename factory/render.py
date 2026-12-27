@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from . import moods
-from .common import FONT, log, run
+from .common import FONT, log, run, setting
 
 W, H, FPS = 1920, 1080, 30
 BIG_W, BIG_H = 2304, 1296
@@ -150,7 +150,8 @@ def segment(shot, folder, work, idx, show_caption):
             base = card(shot, work / f"card_{idx}.png")
         else:
             im = Image.open(folder / shot["file"])
-            look_board = shot["type"] == "archive" and idx % 2 == 1 or shot["type"] == "ai" and idx % 3 == 2
+            # owner 27 Dec 2026: the "photo on a dark board" look felt cheap; full-screen unless switched back on
+            look_board = setting("BOARD_LOOK", "0") == "1" and (shot["type"] == "archive" and idx % 2 == 1 or shot["type"] == "ai" and idx % 3 == 2)
             pic = _board(im, shot.get("crop", 0), idx) if look_board else _cover(im, BIG_W, BIG_H, shot.get("crop", 0))
             base = work / f"base_{idx}.jpg"
             pic.save(base, quality=93)
@@ -197,8 +198,8 @@ def _ass_time(t):
     return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 
 
-def subtitles(words, path, offset=0.0, vertical=False, max_words=6):
-    size, margin = (78, 420) if vertical else (62, 80)
+def subtitles(words, path, offset=0.0, vertical=False, max_words=5):
+    size, margin = (78, 420) if vertical else (74, 70)  # bigger, easier to read (owner 27 Dec 2026)
     resx, resy = (1080, 1920) if vertical else (W, H)
     head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: %d\nPlayResY: %d\nWrapStyle: 0\n\n[V4+ Styles]\n"
             "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, "
