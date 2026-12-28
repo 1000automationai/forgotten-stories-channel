@@ -160,7 +160,9 @@ def main(name, mode="full"):
                 kept[png] = png.with_suffix(".flagged.png")
                 png.rename(kept[png])
         try:
-            if os.environ.get("KAGGLE_API_TOKEN"):
+            if setting("PICTURE_ROUTE", "cloudflare") == "cloudflare":  # 28 Dec: re-tries used the empty Kaggle quota
+                visuals.run_cloudflare(rspec, folder, plan)
+            elif os.environ.get("KAGGLE_API_TOKEN"):
                 visuals.run_kaggle(rspec, folder, plan, max_minutes=int(setting("RETRY_KAGGLE_MINUTES", "60")))
             else:
                 visuals.run_modal(rspec, folder)
@@ -177,6 +179,13 @@ def main(name, mode="full"):
     elif retry:
         log(f"no picture re-try ({elapsed:.0f} min used); flagged AI pictures without a file become cards")
         visuals.attach_ai({"characters": plan["characters"], "shots": [s for s in retry if not s.get("file")]}, folder)
+    for s in plan["shots"]:  # a picture that could not be made (re-made or refused) never crashes the render
+        if s.get("file") and not (folder / s["file"]).exists():
+            log(f"{s['id']}: picture {s['file']} missing, the nearest story picture is used instead")
+            s.pop("file", None)
+            s.pop("same_as", None)
+            if s.get("kind") == "clip":
+                s.pop("kind", None)
     report["cards_filled"] = visuals.fill_empty_cards(plan, folder)
     write_json(work / "plan_final.json", plan)
 
