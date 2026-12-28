@@ -5,3 +5,5 @@
 - 2026-12-27 06:00 IST: owner approved the new story by ear ("Perfect"); only change: narration about 1.10x faster (VOICE_TEMPO=1.10, all channels' Forgotten Stories videos).
 - 2026-12-27: build 'preview' started by the owner, script approved = yes
 - 2026-12-27: build 'preview' started by the owner, script approved = yes
+
+- 28 Dec 2026 16:52 IST: owner approved the first-minute preview ("Perfect, lets proceed with full video"). Full build started.
