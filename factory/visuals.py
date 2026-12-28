@@ -330,12 +330,12 @@ def run_cloudflare(spec, folder, plan=None):
     by_key = {re.sub(r"\W+", "_", n): young_look(d) for n, d in descs.items()}
     ai = folder / "ai"
     ai.mkdir(exist_ok=True)
-    made, missing, used_up = 0, [], False
+    made, missing, used_up, hf_dead, hf_made = 0, [], False, False, 0
     for sh in spec["shots"]:
         png = ai / f"{sh['id']}.png"
         if png.exists():
             continue
-        if used_up:
+        if used_up and (hf_dead or not os.environ.get("HF_TOKEN")):
             missing.append(sh["id"])
             continue
         prompt = re.sub(r"\s*\(Avoid this problem:[^)]*\)", "", sh["prompt"])
@@ -348,6 +348,17 @@ def run_cloudflare(spec, folder, plan=None):
             prompt += " " + setting("SOLDIER_AGE", "The soldiers are young men aged eighteen to twenty-two, with smooth young faces.")
         if re.search(r"snow", prompt, re.I):
             prompt += " The snow is clean and pure white."
+        if used_up:  # owner 28 Dec: finish with a free back-up route instead of waiting a day
+            try:
+                cf_pictures.make_hf(prompt, png, sh.get("seed"), int(setting("AI_WIDTH", "1664")),
+                                    int(setting("AI_HEIGHT", "928")))
+                made += 1
+                hf_made += 1
+            except RuntimeError as e:
+                log(f"{sh['id']}: back-up picture failed: {str(e)[:200]}")
+                hf_dead = "402" in str(e) or "credit" in str(e).lower() or hf_made == 0
+                missing.append(sh["id"])
+            continue
         try:
             cf_pictures.make(prompt, png, sh.get("seed"), setting("CF_MODEL", "") or None,
                              int(setting("AI_WIDTH", "1664")), int(setting("AI_HEIGHT", "928")))
@@ -357,11 +368,21 @@ def run_cloudflare(spec, folder, plan=None):
             if "4006" in msg or "daily" in msg.lower() or "neuron" in msg.lower():
                 used_up = True
                 log("Cloudflare free allowance used up for today:", msg[:200])
+                if os.environ.get("HF_TOKEN"):  # try this same picture on the back-up route right away
+                    try:
+                        cf_pictures.make_hf(prompt, png, sh.get("seed"), int(setting("AI_WIDTH", "1664")),
+                                            int(setting("AI_HEIGHT", "928")))
+                        made += 1
+                        hf_made += 1
+                        continue
+                    except RuntimeError as e2:
+                        log(f"{sh['id']}: back-up picture failed: {str(e2)[:200]}")
+                        hf_dead = True
             else:
                 log(f"{sh['id']}: picture failed: {msg[:200]}")
             missing.append(sh["id"])
-    log(f"Cloudflare: {made} new pictures, {len(missing)} still missing")
-    return made, missing, used_up
+    log(f"Cloudflare: {made} new pictures ({hf_made} from the back-up route), {len(missing)} still missing")
+    return made, missing, used_up and bool(missing)
 
 
 def _kaggle(*args):
