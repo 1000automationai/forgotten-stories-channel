@@ -5,3 +5,4 @@ soundfile
 kokoro>=0.9
 modal
 faster-whisper
+huggingface_hub>=0.30

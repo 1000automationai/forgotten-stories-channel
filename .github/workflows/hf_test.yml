@@ -1,0 +1,17 @@
+name: 5b - Back-up picture test (Hugging Face)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q -U huggingface_hub pillow requests
+          python -m factory.cf_pictures hftest
+          gh release delete hf-test -y --cleanup-tag || true
+          gh release create hf-test hf_test.png --title "HF test" --notes "test" --prerelease

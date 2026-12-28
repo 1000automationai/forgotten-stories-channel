@@ -50,7 +50,7 @@ def make(prompt, out, seed=None, model=None, width=1664, height=928, tries=3):
     raise RuntimeError("Cloudflare picture failed: " + last)
 
 
-if __name__ == "__main__":  # test: python -m factory.cf_pictures spec.json outdir
+if __name__ == "__main__" and __import__("sys").argv[1:2] != ["hftest"]:  # test: python -m factory.cf_pictures spec.json outdir
     spec = json.load(open(sys.argv[1]))
     out = Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
@@ -66,49 +66,41 @@ if __name__ == "__main__":  # test: python -m factory.cf_pictures spec.json outd
                 print(sh["id"], tag, e, flush=True)
 
 
+
+HF_MODELS = ["black-forest-labs/FLUX.1-schnell", "black-forest-labs/FLUX.1-dev", "Qwen/Qwen-Image"]
+
+
 def make_hf(prompt, out, seed=None, width=1664, height=928):
-    """Back-up picture route when Cloudflare's free daily allowance is used up: FLUX.1 [schnell] through Hugging Face's
-    free monthly credits (HF_TOKEN). Free accounts cannot be charged: when the credits are gone the call just fails.
-    Made at 1344x752 (same 16:9 shape) and enlarged to the factory's full size."""
-    import io
+    """Back-up picture route when Cloudflare's free daily allowance is used up: Hugging Face's free monthly
+    inference credits (HF_TOKEN), routed by the official huggingface_hub client to whichever provider serves the model.
+    Free accounts cannot be charged: when the credits are gone the call just fails. Made in the same 16:9 shape and
+    enlarged to the factory's full size."""
     import os
-    import requests
     from PIL import Image
+    from huggingface_hub import InferenceClient
     tok = os.environ.get("HF_TOKEN")
     if not tok:
         raise RuntimeError("no HF_TOKEN")
-    h = {"Authorization": f"Bearer {tok}"}
-    w0, h0 = 1344, 752
-    tries = [
-        ("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
-         {"inputs": prompt[:1800], "parameters": {"width": w0, "height": h0, **({"seed": int(seed)} if seed else {})}}),
-        ("https://router.huggingface.co/together/v1/images/generations",
-         {"model": "black-forest-labs/FLUX.1-schnell", "prompt": prompt[:1800], "width": w0, "height": h0, "steps": 4,
-          "response_format": "b64_json", **({"seed": int(seed)} if seed else {})}),
-    ]
+    client = InferenceClient(provider="auto", api_key=tok, timeout=180)
     last = ""
-    for url, body in tries:
+    for model in [m for m in [os.environ.get("HF_PICTURE_MODEL")] if m] + HF_MODELS:
         try:
-            r = requests.post(url, headers=h, json=body, timeout=180)
+            kw = {"width": 1344, "height": 752}
+            if seed:
+                kw["seed"] = int(seed)
+            try:
+                im = client.text_to_image(prompt[:1800], model=model, **kw)
+            except TypeError:
+                kw.pop("seed", None)
+                im = client.text_to_image(prompt[:1800], model=model, **kw)
+            im.convert("RGB").resize((width, height), Image.LANCZOS).save(out)
+            return out
         except Exception as e:
-            last = str(e)
-            continue
-        if r.status_code != 200:
-            last = f"{r.status_code} {r.text[:200]}"
-            continue
-        data = r.content
-        if r.headers.get("content-type", "").startswith("application/json"):
-            import base64
-            j = r.json()
-            item = (j.get("data") or [{}])[0]
-            if item.get("b64_json"):
-                data = base64.b64decode(item["b64_json"])
-            elif item.get("url"):
-                data = requests.get(item["url"], timeout=120).content
-            else:
-                last = str(j)[:200]
-                continue
-        im = Image.open(io.BytesIO(data)).convert("RGB").resize((width, height), Image.LANCZOS)
-        im.save(out)
-        return out
+            last = f"{model}: {str(e)[:200]}"
+            print("  back-up route:", last, flush=True)
     raise RuntimeError(f"Hugging Face picture failed: {last}")
+
+
+if __name__ == "__main__" and len(__import__("sys").argv) > 1 and __import__("sys").argv[1] == "hftest":
+    make_hf("A wooden cabin in a snowy pine forest at dusk, warm light in the window, cinematic photo, 1944", "hf_test.png", 7)
+    print("OK hf_test.png")
