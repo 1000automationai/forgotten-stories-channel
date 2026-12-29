@@ -1,0 +1,42 @@
+name: Simple Upgrades pictures (Cloudflare, free)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'requests/su-marcus/**'
+  schedule:
+    - cron: '7 0 * * *'
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: su-pictures
+  cancel-in-progress: false
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get pictures made so far
+        run: |
+          git fetch origin su-marcus-pics:su-marcus-pics 2>/dev/null && git worktree add pics su-marcus-pics || (git worktree add --orphan -b su-marcus-pics pics 2>/dev/null || (mkdir -p pics && cd pics && git init -q -b su-marcus-pics))
+          ls pics | wc -l
+      - name: Make the missing pictures
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          MAXN: ${{ vars.SU_MAXN || '400' }}
+        run: |
+          pip install -q requests pillow huggingface_hub
+          python -m factory.su_pictures requests/su-marcus/spec.json pics
+      - name: Save them on the su-marcus-pics branch
+        if: always()
+        run: |
+          cd pics
+          git config user.name "picture bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A && git commit -qm "pictures $(ls *.jpg | wc -l)" || echo "nothing new"
+          git push -q origin HEAD:su-marcus-pics
