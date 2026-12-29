@@ -65,12 +65,19 @@ def main(name, mode="full"):
 
     # 3. archive pictures (free licences only) and AI recreations on Modal (cost-capped)
     remake = folder / "REMAKE.txt"  # owner/reviewer: shot ids whose AI picture must be made again
+    done_file = work / "remade.txt"  # a re-made picture is removed only once, not again on every later build
+    done = set(done_file.read_text().split()) if done_file.exists() else set()
     if remake.exists():
         for sid in re.findall(r"s\d{3}", remake.read_text()):
+            key = f"{sid}:{__import__('hashlib').md5(remake.read_text().encode()).hexdigest()[:8]}"
+            if key in done:
+                continue
             if (folder / "ai" / f"{sid}.png").exists():
                 (folder / "ai" / f"{sid}.png").unlink()
                 log(f"{sid}: picture removed to be made again (REMAKE.txt)")
-    if os.environ.get("KAGGLE_API_TOKEN") and mode == "full":
+            done.add(key)
+        done_file.write_text("\n".join(sorted(done)))
+    if os.environ.get("KAGGLE_API_TOKEN") and mode == "full" and setting("PICTURE_ROUTE", "cloudflare") != "cloudflare":
         visuals.kaggle_leftovers(folder)
     from factory import footage  # owner 27 Dec 2026: real archive film first, restored and upscaled by us
     film_credits = footage.attach(view, folder)
