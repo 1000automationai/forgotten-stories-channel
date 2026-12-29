@@ -19,11 +19,9 @@ def save(raw, out):
 
 
 def cf(prompt, model, seed):
-    body = {"prompt": prompt[:2000], "model": model, "seed": seed}
-    if "schnell" in model:
-        body["steps"] = 6
-    else:
-        body.update(width=W, height=H)
+    body = {"prompt": prompt[:2000], "model": model}
+    if "schnell" not in model:  # schnell takes only prompt (its worker passes numbers as text)
+        body.update(width=W, height=H, seed=seed)
     r = requests.post(URL, json=body, headers={"Authorization": "Bearer " + _identity()}, timeout=180)
     try:
         j = r.json()
