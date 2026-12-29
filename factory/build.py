@@ -112,6 +112,11 @@ def main(name, mode="full"):
                         # quality first: never build the video with missing pictures; the saved pictures stay
                         report["pictures_missing"] = len(missing)
                         write_json(work / "report_partial.json", report)
+                        todo = [{"id": sh["id"], "words": sh.get("words", ""), "prompt": sh.get("prompt", ""),
+                                 "refs": sh.get("refs")} for sh in spec["shots"] if sh["id"] in missing]
+                        write_json(work / "missing_pictures.json", todo)  # can be made by hand (e.g. Google Flow)
+                        for t in todo:
+                            log(f"MISSING {t['id']}: {t['prompt'][:300]}")
                         raise SystemExit(f"PICTURES NOT FINISHED: {len(missing)} of {len(spec['shots'])} still to make. "
                                          "Cloudflare's free daily allowance is used up; run the full build again after "
                                          "00:00 UTC (05:30 India time). Pictures made so far are kept.")
