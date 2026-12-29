@@ -562,7 +562,7 @@ def check_pictures(plan, folder, script, only=None, tag=""):
     cache = read_json(cpath) or {}
     def ckey(g):  # a re-made picture has the same name but a new size, so it is checked again
         f = folder / g["file"]
-        return g["file"] + f"|{f.stat().st_size if f.exists() else 0}|" + g["words"][:120]
+        return "v2|" + g["file"] + f"|{f.stat().st_size if f.exists() else 0}|" + g["words"][:120]  # v2: new rules
     for g in items:  # pictures already judged in an earlier run are not sent to the free AI again
         if ckey(g) in cache and cache[ckey(g)]:
             bad.append(dict(cache[ckey(g)], id=g["id"]))
@@ -585,6 +585,11 @@ def check_pictures(plan, folder, script, only=None, tag=""):
             "nothing can be seen.\n"
             "5. Breaks the era (modern objects or clothes) in a way the sentence would mislead about, or is broken/"
             "distorted (AI pictures: melted faces, extra limbs, readable text).\n"
+            "6. Wrong place: the sentence happens inside (a room, a cabin, at a table, in bed) but the picture is "
+            "outdoors, or the other way round; or the picture is split into two panels.\n"
+            "Being an AI recreation is NOT a problem by itself (they are allowed and labelled): never flag a picture "
+            "only for looking AI-made, cinematic, clean, staged or modern in style; flag rule 5 only for clearly "
+            "visible defects.\n"
             "For each flag give the reason and a 2-5 word Wikimedia Commons search that would find a better REAL "
             "picture for that sentence (never a famous person's face).\n"
             'Return JSON {"flags":[{"id":"s001","reason":"","better_query":""}]}',

@@ -181,8 +181,9 @@ def main(name, mode="full"):
         except RuntimeError as e:
             log("re-try of flagged pictures failed:", e)
         for png, old in kept.items():
-            if not png.exists() and old.exists():
-                log(f"no new picture for {png.stem}: it becomes a text card")
+            if not png.exists() and old.exists():  # 29 Dec: the old picture was deleted here -> 48 repeated pictures
+                old.rename(png)
+                log(f"no new picture for {png.stem}: the checked-out picture is kept")
             old.unlink(missing_ok=True)
         for s in retry:
             if s.get("file") and not (folder / s["file"]).exists():
