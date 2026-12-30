@@ -113,7 +113,10 @@ def thumbnails(plan, folder, out_dir, script):
         return []
     by_id = {s["id"]: s for s in pics}
     outs = []
-    for k, t in enumerate(res.get("thumbs", [])[:3]):
+    thumbs = res.get("thumbs", []) if isinstance(res, dict) else (res if isinstance(res, list) else [])
+    for k, t in enumerate(thumbs[:3]):  # 30 Dec: the AI sometimes answers with a bare list
+        if not isinstance(t, dict):
+            continue
         s = by_id.get(t.get("shot_id")) or random.choice(pics)
         im = render._cover(Image.open(folder / s["file"]), 1280, 720)
         im = Image.blend(im, Image.new("RGB", im.size, (0, 0, 0)), 0.15).filter(ImageFilter.UnsharpMask(2, 80))
