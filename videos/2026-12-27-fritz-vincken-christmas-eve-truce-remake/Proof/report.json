@@ -1,0 +1,32 @@
+{
+ "video": "2026-12-27-fritz-vincken-christmas-eve-truce-remake",
+ "mode": "full",
+ "minutes": 14.4,
+ "wpm": 166.9,
+ "archive_film_shots": 6,
+ "modal_estimate_usd": 1.24,
+ "ai_stills": 120,
+ "ai_clips": 0,
+ "picture_flags": 20,
+ "cards_filled": 38,
+ "shots": 305,
+ "shorts": 4,
+ "verdict": "FIX FIRST",
+ "self_score": {
+  "hook": 8,
+  "sync": 9,
+  "pacing": 8,
+  "captions": 9,
+  "sound": 9,
+  "accuracy": 9,
+  "look": 8
+ },
+ "archive_pictures": 2,
+ "ai_usage": {
+  "calls": 28,
+  "by_model": {
+   "gemini-3.5-flash-lite": 26,
+   "gemini-3.8-flash": 2
+  }
+ }
+}
