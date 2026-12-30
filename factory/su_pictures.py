@@ -37,7 +37,14 @@ dead = set()
 made = 0
 for k, sh in enumerate(shots):
     out = OUT / f"{sh['id']}.jpg"
-    if out.exists() or made >= MAXN:
+    if out.exists():
+        try:
+            w0, h0 = Image.open(out).size
+        except Exception:
+            w0 = h0 = 0
+        if w0 >= 1000 and h0 >= 900:  # a real Cloudflare picture; Pollinations' small 1028x573 ones get remade
+            continue
+    if made >= MAXN:
         continue
     t = time.time(); ok = False
     for model in ["@cf/black-forest-labs/flux-1-schnell", "@cf/black-forest-labs/flux-2-klein-4b"]:
@@ -55,7 +62,7 @@ for k, sh in enumerate(shots):
             time.sleep(4)
         if ok:
             break
-    if not ok and os.environ.get("POLLINATIONS", "1") == "1":
+    if not ok and os.environ.get("POLLINATIONS", "0") == "1":
         import urllib.parse
         for tr in range(3):
             try:
