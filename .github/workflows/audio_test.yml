@@ -48,5 +48,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           F: ${{ inputs.folder }}
         run: |
+          (cd "videos/$F/_work" && zip -qr ../../../voicecache.zip gemini_cache) || true
           gh release create "script-$F" "videos/$F/_work/audio-test.mp3" "videos/$F/SCRIPT.md" --title "Script + audio test: $F" --notes "Listen and approve" --prerelease || \
           gh release upload "script-$F" "videos/$F/_work/audio-test.mp3" "videos/$F/SCRIPT.md" --clobber
+          [ -f voicecache.zip ] && gh release upload "script-$F" voicecache.zip --clobber || true

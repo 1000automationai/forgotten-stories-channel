@@ -126,6 +126,8 @@ def _gemini_say(text, mood, cache):
     import soundfile as sf
     vname = setting("GEMINI_VOICE", "Orus")
     style = GEMINI_STYLE.get(mood or "", "natural and engaged")
+    if setting("VOICE_STEADY", "1") == "1":  # owner 31 Dec: mood styles made some scenes rush, others drag
+        style = "calmly and clearly at one steady, even, unhurried pace, warm and engaged"
     h = hashlib.sha1(f"{vname}|{style}|{text}".encode()).hexdigest()[:16]
     f = cache / f"{h}.wav"
     if f.exists():
@@ -156,6 +158,30 @@ def _gemini_say(text, mood, cache):
 
 
 _asr = None
+
+
+def _even_pace(audio, ws, n):
+    """Every scene at the same speaking speed (owner 31 Dec 2026: 'in some places very fast, in some normal').
+    Measures words per minute of the spoken part and time-stretches the scene to VOICE_TARGET_WPM (before the
+    overall VOICE_TEMPO). Pitch is kept (ffmpeg atempo)."""
+    import subprocess, tempfile, soundfile as sf
+    target = float(setting("VOICE_TARGET_WPM", "150"))
+    if not ws or target <= 0:
+        return audio, ws
+    span = ws[-1][2] - ws[0][1]
+    if span < 3:
+        return audio, ws
+    wpm = 60 * len(ws) / span
+    f = max(0.8, min(1.25, wpm / target))  # >1 = too fast -> slow down
+    if abs(f - 1) < 0.03:
+        return audio, ws
+    with tempfile.TemporaryDirectory() as d:
+        a, b = f"{d}/a.wav", f"{d}/b.wav"
+        sf.write(a, audio, SR)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a, "-af", f"atempo={1 / f:.4f}", b], check=True)
+        out, _ = sf.read(b, dtype="float32")
+    log(f"voice scene {n}: {wpm:.0f} wpm -> {target:.0f} wpm (x{1 / f:.2f})")
+    return out, [[w, x * f, y * f] for w, x, y in ws]
 
 
 def _align(audio, text):
@@ -228,6 +254,7 @@ def narrate(scenes, out_dir, voice=None, scene_gap=0.45):
                 ws = [[w, a - head, b - head] for w, a, b in ws]
             check.append(matched)
             ws = [[w, a, b] for w, a, b in ws]
+            audio, ws = _even_pace(audio, ws, s["n"])
         elif human:
             sents, _ = _sentences(s["text"])
             parts, ws, local = [], [], 0.0
