@@ -252,7 +252,8 @@ def build_modal_spec(plan, script, max_stills, max_clips):
             uniq[key] = s["id"]
             keep.append(s)
     if len(keep) > max_stills:  # over budget: extra shots reuse the nearest picture as a crop
-        have = [k["id"] for k in keep if k.get("_has_png")][:max_stills]
+        have = [k["id"] for k in keep if k.get("_has_png")]  # a picture that already exists is always used
+        # (30 Dec: capping this list at the budget made 22 later shots all reuse one picture)
         idx = {k["id"]: i for i, k in enumerate(keep)}
         chosen = set(have)
         rest = [k["id"] for k in keep if k["id"] not in chosen]

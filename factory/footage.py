@@ -349,7 +349,10 @@ def attach(view, folder):
     src = fdir / "SOURCES.csv"
     if not src.exists():
         return []
-    rows = [r for r in _csv.DictReader(open(src)) if (fdir / "clips" / f"{r['clip']}.mp4").exists()]
+    ban_file = Path(folder) / "BANNED.txt"  # reviewer can ban a clip by its id (e.g. sc24-c07)
+    banned = set(ban_file.read_text().split()) if ban_file.exists() else set()
+    rows = [r for r in _csv.DictReader(open(src)) if (fdir / "clips" / f"{r['clip']}.mp4").exists()
+            and r["clip"] not in banned]
     by_scene = {}
     for r in sorted(rows, key=lambda r: -float(r.get("fit_score") or 0)):
         by_scene.setdefault(int(r["scene"].lstrip("sc")), []).append(r)

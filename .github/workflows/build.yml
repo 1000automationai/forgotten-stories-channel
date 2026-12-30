@@ -63,7 +63,7 @@ jobs:
       - name: Reuse pictures from an earlier run (saves Modal credit)
         run: |
           mkdir -p "videos/$F"
-          (gh release download "work-$F" -p workfiles.zip -D /tmp && unzip -oq /tmp/workfiles.zip -d "videos/$F") || echo "first build"
+          (gh release download "work-$F" -p workfiles.zip -D /tmp && unzip -nq /tmp/workfiles.zip -d "videos/$F") || echo "first build"
           (gh release download "footage-$F" -p footage.zip -D /tmp && unzip -oq /tmp/footage.zip -d "videos/$F") || echo "no real archive film found for this video yet"
       - name: Connect Modal (AI pictures)
         env:
