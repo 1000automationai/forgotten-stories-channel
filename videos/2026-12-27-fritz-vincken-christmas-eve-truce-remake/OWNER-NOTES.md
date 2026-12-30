@@ -9,3 +9,5 @@
 - 28 Dec 2026 16:52 IST: owner approved the first-minute preview ("Perfect, lets proceed with full video"). Full build started.
 
 - 29 Dec 2026 08:40 IST: 7 missing pictures (s010 s012 s031 s097 s182 s200 s268; later also s234 s261 with Nano Banana 2.1) made in Google Flow (Nano Banana 3, 1000automation.ai account) because Cloudflare's daily allowance was used up; owner chose this route. Corner sparkle mark cropped. REMAKE.txt removed (done).
+
+- 30 Dec 2026: owner chose option 1; 20 pictures remade in Google Flow (s005 s006 s007 s015 s025 s066 s068 s078 s110 s115 s118 s129 s158 s160 s168 s172 s176 s179 s185 s209; Nano Banana 3 + 2.1) after Claude's frame review: indoor scenes shown outdoors, split image, older men, Allies-with-flags, tent instead of door.
