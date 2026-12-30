@@ -55,11 +55,26 @@ for k, sh in enumerate(shots):
             time.sleep(4)
         if ok:
             break
-    if not ok and os.environ.get("HF_TOKEN"):
+    if not ok and os.environ.get("POLLINATIONS", "1") == "1":
+        import urllib.parse
+        for tr in range(3):
+            try:
+                u = "https://image.pollinations.ai/prompt/" + urllib.parse.quote(sh["prompt"][:1500]) + \
+                    f"?width={W}&height={H}&seed={7000 + k}&model=flux&nologo=true&private=true"
+                r = requests.get(u, timeout=240)
+                if r.status_code == 200 and r.headers.get("content-type", "").startswith("image"):
+                    save(r.content, out); ok = True; break
+                print(sh["id"], "pollinations", r.status_code, r.text[:150], flush=True)
+            except Exception as e:
+                print(sh["id"], "pollinations", str(e)[:150], flush=True)
+            time.sleep(20)
+        time.sleep(6)
+    if not ok and os.environ.get("HF_TOKEN") and "hf" not in dead:
         try:
             make_hf(sh["prompt"][:1800], str(out), 7000 + k); ok = True
         except Exception as e:
             print(sh["id"], "hf", str(e)[:200], flush=True)
+            if "402" in str(e): dead.add("hf")
     if ok:
         made += 1
         print(f"{sh['id']} ok {time.time()-t:.1f}s", flush=True)
