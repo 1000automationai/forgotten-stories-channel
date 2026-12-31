@@ -119,6 +119,10 @@ def _gemini_models(key):
     return _tts_models
 
 
+class VoiceQuota(RuntimeError):
+    pass
+
+
 def _gemini_say(text, mood, cache):
     """One scene with the Gemini voice. Cached by text+mood+voice, so a rebuild never spends quota twice."""
     import base64, hashlib, os, time
@@ -129,32 +133,41 @@ def _gemini_say(text, mood, cache):
     if setting("VOICE_STEADY", "1") == "1":  # owner 31 Dec: mood styles made some scenes rush, others drag
         style = "calmly and clearly at one steady, even, unhurried pace, warm and engaged"
     h = hashlib.sha1(f"{vname}|{style}|{text}".encode()).hexdigest()[:16]
-    f = cache / f"{h}.wav"
-    if f.exists():
-        a, _ = sf.read(f, dtype="float32")
-        return a
+    # Owner 31 Dec 2026: "voice has to be of same person through out video". Different Gemini TTS models sound like
+    # different people, so ONE model only (no switching on quota errors) and the model is part of the cache name.
+    model = setting("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+    tag = model.replace("gemini-", "").replace("-", "")
+    for f in (cache / f"{h}-{tag}.wav", cache.parent.parent / "voice_cache" / f"{h}-{tag}.flac"):
+        if f.exists():
+            a, _ = sf.read(f, dtype="float32")
+            return a
+    f = cache / f"{h}-{tag}.wav"
     key = os.environ["GEMINI_API_KEY"]
     # Short "Say <style>:" form: longer instructions get read aloud (seen in the 23 Dec test).
     prompt = f"Say {style}, like a real documentary narrator: {text}"
+    body = {"contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": vname}}}}}
+    last = ""
     for rnd in range(4):
-        for model in _gemini_models(key):
-            body = {"contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
-                        "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": vname}}}}}
-            try:
-                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-                                  f"?key={key}", json=body, timeout=300)
-            except Exception as e:
-                log("gemini voice", model, e); continue
-            if r.ok:
-                data = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
-                a = np.frombuffer(base64.b64decode(data), dtype="<i2").astype(np.float32) / 32768
-                cache.mkdir(parents=True, exist_ok=True)
-                sf.write(f, a, SR)
-                return a
-            log("gemini voice", model, r.status_code, r.text[:160])
+        try:
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+                              f"?key={key}", json=body, timeout=300)
+        except Exception as e:
+            log("gemini voice", model, e); time.sleep(30); continue
+        if r.ok:
+            data = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
+            a = np.frombuffer(base64.b64decode(data), dtype="<i2").astype(np.float32) / 32768
+            cache.mkdir(parents=True, exist_ok=True)
+            sf.write(f, a, SR)
+            return a
+        last = f"{r.status_code} {r.text[:160]}"
+        log("gemini voice", model, last)
+        if r.status_code == 429 and "PerDay" in r.text:
+            break  # daily quota gone: waiting minutes will not help
         time.sleep(40 * (rnd + 1))
-    raise RuntimeError("Gemini voice unavailable")
+    raise VoiceQuota(f"Gemini voice {model} unavailable ({last[:80]}). Same-voice rule: no other model is used. "
+                     "Scenes made so far are saved; run again after the daily reset (13:30 India time).")
 
 
 _asr = None
