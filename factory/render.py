@@ -95,8 +95,12 @@ def card(shot, path):
     return path
 
 
-def _camera(m, frames, seed):
-    """zoompan expressions per mood camera style: always moving, never frozen."""
+BANG = re.compile(r"\b(explo\w*|bomb\w*|shell(s|ed|ing)?|artillery|blast\w*|gunfire|fired|firing|shot|shots|bang|boom)\b", re.I)
+
+
+def _camera(m, frames, seed, words=""):
+    """zoompan expressions per mood camera style: always moving, never frozen.
+    Owner rule (31 Dec 2026): no constant shaking. A short jolt (about 2 s) only when the line names a bang."""
     rnd = random.Random(seed)
     cam = moods.camera(m)
     n = max(frames, 1)
@@ -110,7 +114,11 @@ def _camera(m, frames, seed):
         d = rnd.choice([1, -1])
         return "1.08", f"(iw-iw/zoom)*({0.5 - 0.4 * d}+{0.8 * d}*on/{n})", cy
     if cam == "shake":
-        return f"1.06+0.03*on/{n}", f"{cx}+8*sin(on*1.7)", f"{cy}+6*cos(on*2.3)"
+        if BANG.search(words or ""):
+            j = 2 * FPS
+            return (f"1.06+0.03*on/{n}", f"{cx}+9*sin(on*1.7)*lt(on,{j})*(1-on/{j})",
+                    f"{cy}+7*cos(on*2.3)*lt(on,{j})*(1-on/{j})")
+        return zin, cx, cy
     return f"1.02+0.04*on/{n}", cx, cy  # still / heavy: very slow
 
 
@@ -163,7 +171,7 @@ def segment(shot, folder, work, idx, show_caption):
             pic = _board(im, shot.get("crop", 0), idx) if look_board else _cover(im, BIG_W, BIG_H, shot.get("crop", 0))
             base = work / f"base_{idx}.jpg"
             pic.save(base, quality=93)
-        z, x, y = _camera(shot["mood"], frames, idx)
+        z, x, y = _camera(shot["mood"], frames, idx, shot.get("words", ""))
         vf = f"zoompan=z='{z}':x='{x}':y='{y}':d={frames}:s={W}x{H}:fps={FPS}," + grade + draw
         cmd = ["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", base, "-vf", vf, "-frames:v", frames]
     run(cmd + ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", FPS, out])

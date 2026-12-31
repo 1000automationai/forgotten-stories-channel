@@ -142,6 +142,11 @@ def main(name, mode="full"):
 
     # 4. picture check; one cheap re-try round for failed AI pictures (stills only)
     flags = visuals.check_pictures(view, folder, script)
+    locked_file = folder / "LOCKED.txt"  # hand-made, owner-path pictures (e.g. Google Flow character scenes): never replaced
+    locked = set(locked_file.read_text().split()) if locked_file.exists() else set()
+    if locked:
+        report["locked_flags"] = [f for f in flags if f.get("id") in locked]
+        flags = [f for f in flags if f.get("id") not in locked]
     by_id = {s["id"]: s for s in view["shots"]}
     retry = []
     if not modal_ok:  # no AI re-tries possible: replace flagged pictures with new archive searches, then re-check
