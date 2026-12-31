@@ -12,3 +12,6 @@
 
 - 30 Dec 2026: owner chose option 1; 20 pictures remade in Google Flow (s005 s006 s007 s015 s025 s066 s068 s078 s110 s115 s118 s129 s158 s160 s168 s172 s176 s179 s185 s209; Nano Banana 3 + 2.1) after Claude's frame review: indoor scenes shown outdoors, split image, older men, Allies-with-flags, tent instead of door.
 - 2026-12-30: build 'full' started by the owner, script approved = yes
+
+- 31 Dec 2026 00:52 IST: owner asked to upload as Unlisted. Uploaded to @ForgottenStoriesDocs: https://youtu.be/agWrzFA1vG4 (Unlisted, YouTube checks: no issues). Title: How One Mother Stopped 7 Enemy Soldiers From Fighting on Christmas Eve 1944. Thumbnail A. AI disclosure Yes. Channel rules check still queued at upload time (private-repo Actions queue).
+- 2026-12-31: build 'full' started by the owner, script approved = yes

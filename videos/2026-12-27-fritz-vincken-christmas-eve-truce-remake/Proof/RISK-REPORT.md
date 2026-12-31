@@ -2,21 +2,20 @@
 
 | Time | What | Rule | Severity | Fix |
 |---|---|---|---|---|
-| 0:00 | Duplicate topic / Repetitive Content: The channel's immediately preceding video was 'Seven Soldiers and One Mother: The Christmas Eve Truce of 1944'. Publishing another full video on the identical event, people (Elisabeth and Fritz Vincken), and narrative arc triggers YouTube's inauthentic and repetitive content policy. | Rulebook: Repetitive content / 6-video test / 'Videos already made (never repeat)' | RED | Do not release this as a separate standalone video. If this is an improved script revision of the previous release, overwrite/update, otherwise shelve this topic and produce a completely unaddressed historical forgotten story. |
-| 0:00 | Title Option 4 ('7 Soldiers and 1 Mother: What Happened in the Ardennes Snow?') duplicates the exact phrasing of the last upload ('Seven Soldiers and One Mother'). | Rulebook Packaging & Repetitive Content rules (no two titles starting/phrased identically) | RED | Discard Title 4 entirely. Use Title 3 ('How Did a Lost Compass Prove a WW2 Christmas Eve Miracle?') or Title 1 to shift the angle away from the prior upload. |
-| 14:21 | Comment prompt ('Where are you watching from?') is positioned at the very end of the video instead of mid-video. | Storytelling Rule 9: 'one comment prompt mid-video ("tell us where you're watching from")' | AMBER | Move the comment prompt into the mid-video lull around 07:41–08:13 (e.g., when Elisabeth brings out the food and tensions ease), rather than holding it until the closing frame. |
-| 6:41 | Full-screen static title card ('NO WEAPONS ALLOWED') halts visual pacing. | Pictures and editing (SOP Part E): 'always moving (zoom/pan), never frozen; archive or cinematic recreation' | GREEN | Replace the static black graphic card with an archival photo or animated scene showing rifles being stacked against the cabin woodpile. |
+| 0:00 | Topic duplication with immediately preceding video (Video #1: 'Seven Soldiers and One Mother: The Christmas Eve Truce of 1944'). | Rulebook: Repetitive Content / 6-Video Test H | RED | Do not produce back-to-back videos on the exact same story (Fritz Vincken Christmas Eve Truce of 1944). Choose a new, unmade historical event. |
+| 1:41 | Visual mismatch: Frame shows a modern museum aircraft (C-53 Skytrooper) while narration explains the map bulge of the Battle of the Bulge. | Visual matching (SOP Part E) | AMBER | Replace aircraft photo with an animated tactical map showing the Ardennes bulge. |
+| 14:01 | Visual mismatch: Dark abstract tape header / texture shown during narration about the Canadian television film 'Silent Night'. | Visual matching (SOP Part E) | AMBER | Replace with archive photo or poster graphic referencing the 2002 movie or television broadcast. |
 
-Self-score (fix anything under 8): {'hook': 8, 'sync': 9, 'pacing': 8, 'captions': 9, 'sound': 9, 'accuracy': 9, 'look': 8}
+Self-score (fix anything under 8): {'hook': 7, 'sync': 7, 'pacing': 8, 'captions': 8, 'sound': 8, 'accuracy': 9, 'look': 8}
 
 ## Three viewer decisions (why click / why keep watching / why come back)
-- click: Title options 1 and 3 create genuine curiosity regarding mortal enemies in WW2 and the physical artifact (the compass).
-- keep watching: The escalation from three lost Americans to four armed Germans maintains steady suspense and clear stakes.
-- come back: Severely undermined because returning subscribers have already seen this exact Fritz Vincken narrative in the preceding upload.
-- weakest: come_back — Repeating the same subject immediately after the prior video damages retention and channel credibility, risking monetization flags for repetitive content.
+- click: Strong high-stakes war title/thumbnail hooks regarding enemies putting down arms on Christmas.
+- keep watching: Well-paced chronological storytelling with emotional tension and historical hedging.
+- come back: Weakened significantly by topic repetition right after the previous video on the exact same event.
+- weakest: come_back
 
-## 6-video test (score 5/4; all 4 must be YES before upload)
-- Q1: NO — The opening and premise are virtually identical to the previous video ('Seven Soldiers and One Mother: The Christmas Eve Truce of 1944').
-- Q2: YES — Integrates Ralph Blank's 1996 nursing home testimony, Ronald Reagan's 1985 speech, and the compass artifact.
-- Q3: YES — Grounds the horror of the Ardennes offensive in the moral agency of a single protective mother.
-- Q4: NO — Viewers of the recent video get no substantially new core history or outcome.
+## 6-video test (score 3/4; all 4 must be YES before upload)
+- Q1: NO - The story and opening premise are identical to the previous video (#1), covering Fritz Vincken's cabin on Christmas Eve 1944.
+- Q2: YES - Clear breakdown of source hedging (Fritz's account vs. Ralph Blank's compass evidence).
+- Q3: YES - Human perspective on wartime compassion and maternal strength.
+- Q4: YES - Historical context regarding ABMC documentation and witness verification.

@@ -1,32 +1,214 @@
 {
  "video": "2026-12-27-fritz-vincken-christmas-eve-truce-remake",
  "mode": "full",
- "minutes": 14.4,
- "wpm": 166.9,
- "archive_film_shots": 6,
- "modal_estimate_usd": 1.24,
- "ai_stills": 120,
+ "minutes": 14.8,
+ "wpm": 162.5,
+ "archive_film_shots": 5,
+ "modal_estimate_usd": 1.78,
+ "ai_stills": 185,
  "ai_clips": 0,
- "picture_flags": 20,
+ "locked_flags": [
+  {
+   "reason": "Shows officers looking at a map, but the sentence is about a peace treaty/general; also depicts mixed enemies indoors which might need better real context",
+   "better_query": "WWII soldiers looking at map",
+   "id": "s012"
+  },
+  {
+   "reason": "Shows wound and bandaging of a leg, violating the rule against blood, bodies, wounds or gore.",
+   "better_query": "WWII medic winter uniform",
+   "id": "s097"
+  },
+  {
+   "reason": "Sentence describes being inside the cabin, but the picture shows soldiers outdoors in the snow.",
+   "better_query": "WWII soldiers winter cabin doorway",
+   "id": "s118"
+  },
+  {
+   "reason": "The picture is split into two panels.",
+   "better_query": "WWII civilian woman cabin interior",
+   "id": "s122"
+  },
+  {
+   "reason": "The picture shows blood and a wound on the soldier's leg, violating rule 3.",
+   "better_query": "WWII wounded soldier resting",
+   "id": "s139"
+  },
+  {
+   "reason": "Shows wound and bandage wrapping on a leg, violating rule 3.",
+   "better_query": "WW2 medic winter cabin",
+   "id": "s172"
+  },
+  {
+   "reason": "Close-up showing wound and bandaging, violating rule 3.",
+   "better_query": "WW2 winter cabin interior",
+   "id": "s173"
+  },
+  {
+   "reason": "Sentence mentions wound, violating rule 3 despite clean depiction.",
+   "better_query": "WWII German soldier medic",
+   "id": "s182"
+  },
+  {
+   "reason": "Sentence says 'looked around the table' inside, but picture shows soldiers outside in the snow.",
+   "better_query": "German soldiers cabin winter",
+   "id": "s191"
+  },
+  {
+   "reason": "The sentence mentions a dinner table, but the picture shows soldiers looking up outdoors without a table.",
+   "better_query": "WWII soldiers eating snow forest",
+   "id": "s197"
+  },
+  {
+   "reason": "Rule 3: Shows a wounded soldier with a bandaged leg.",
+   "better_query": "WWII soldiers winter rest",
+   "id": "s206"
+  },
+  {
+   "reason": "Sentence mentions soldiers working together to make a stretcher inside a cabin, but picture shows a wounded man lying alone outdoors in the snow.",
+   "better_query": "WWII soldiers makeshift stretcher snow",
+   "id": "s213"
+  },
+  {
+   "reason": "Sentence mentions soldiers working together to make a stretcher/bed, but picture shows men looking at a map indoors.",
+   "better_query": "WWII soldiers looking at map",
+   "id": "s214"
+  },
+  {
+   "id": "s043",
+   "reason": "Wrong subject: shows a modern museum aircraft instead of WWII combat in the Ardennes.",
+   "better_query": "Battle of the Bulge infantry"
+  },
+  {
+   "id": "s220",
+   "reason": "The sentence is about looking at a map, but the picture shows soldiers looking at a compass.",
+   "better_query": "WWII soldiers looking at map"
+  },
+  {
+   "id": "s221",
+   "reason": "The sentence is about looking at a map, but the picture shows a close-up of a pocket compass.",
+   "better_query": "WWII soldiers looking at map"
+  },
+  {
+   "id": "s223",
+   "reason": "The sentence is about warned territory on a map, but the picture shows soldiers sitting outdoors without a map.",
+   "better_query": "WWII soldiers winter map study"
+  },
+  {
+   "id": "s224",
+   "reason": "The sentence is about warned territory, but the picture shows a close-up of a soldier holding a compass.",
+   "better_query": "WWII soldiers winter map study"
+  },
+  {
+   "id": "s228",
+   "reason": "Shows wounded soldier on stretcher, violating rule 3 regarding bodies/wounds",
+   "better_query": "WWII US medics snow winter"
+  },
+  {
+   "id": "s234",
+   "reason": "Shows written document and glasses instead of people walking away in snow",
+   "better_query": "WWII soldiers walking snow forest"
+  },
+  {
+   "id": "s237",
+   "reason": "Shows ruined urban street with rubble, wrong place for a quiet forest",
+   "better_query": "Ardennes forest winter WWII"
+  },
+  {
+   "id": "s238",
+   "reason": "Shows a modern AI-generated image of a tropical bakery instead of WWII Europe winter context.",
+   "better_query": "WWII Ardennes refugee family"
+  },
+  {
+   "id": "s240",
+   "reason": "Shows a modern AI-generated man typing on a typewriter in a modern kitchen.",
+   "better_query": "WWII refugee winter cabin"
+  },
+  {
+   "id": "s241",
+   "reason": "Shows a close-up of a typewriter and hands, missing the emotional context of the sentence.",
+   "better_query": "WWII historic letter writing"
+  },
+  {
+   "id": "s244",
+   "reason": "Shows a modern AI-generated man holding a photograph in a bright room, breaking the winter WWII era.",
+   "better_query": "WWII displaced person portrait"
+  },
+  {
+   "id": "s245",
+   "reason": "Shows a modern AI-generated man writing at a desk, breaking the WWII era context.",
+   "better_query": "WWII soldier writing home"
+  },
+  {
+   "id": "s250",
+   "reason": "Modern talking head style violates the 1944 historical era of the documentary.",
+   "better_query": "WWII civilian refugee elderly man"
+  },
+  {
+   "id": "s251",
+   "reason": "Modern documentary interview style breaks the 1944 historical setting.",
+   "better_query": "World War II displaced person"
+  },
+  {
+   "id": "s252",
+   "reason": "Modern television showing an interview breaks the 1944 historical era.",
+   "better_query": "WWII refugees winter cabin"
+  },
+  {
+   "id": "s257",
+   "reason": "Modern indoor setting and priest clothing break the 1944 WWII era.",
+   "better_query": "World War II German civilians"
+  },
+  {
+   "id": "s258",
+   "reason": "Modern indoor nursing home setting violates the 1944 WWII era.",
+   "better_query": "WWII Ardennes winter refugees"
+  },
+  {
+   "id": "s259",
+   "reason": "Modern indoor setting breaks the 1944 historical era context.",
+   "better_query": "Elderly WWII survivor man"
+  },
+  {
+   "id": "s280",
+   "reason": "Rule 4: Mostly a page of printed text and book cover.",
+   "better_query": "WWII Ardennes forest winter"
+  },
+  {
+   "id": "s281",
+   "reason": "Rule 1 & 5: Modern man writing at a desk, breaks era.",
+   "better_query": "WWII soldier writing letter"
+  },
+  {
+   "id": "s282",
+   "reason": "Rule 1 & 5: Modern elderly man holding modern compass indoors.",
+   "better_query": "WWII pocket compass"
+  },
+  {
+   "id": "s283",
+   "reason": "Rule 1 & 5: Modern elderly men shaking hands indoors.",
+   "better_query": "WWII veterans meeting"
+  }
+ ],
+ "picture_flags": 10,
  "cards_filled": 38,
- "shots": 305,
- "shorts": 4,
+ "shots": 313,
+ "shorts": 1,
  "verdict": "FIX FIRST",
  "self_score": {
-  "hook": 8,
-  "sync": 9,
+  "hook": 7,
+  "sync": 7,
   "pacing": 8,
-  "captions": 9,
-  "sound": 9,
+  "captions": 8,
+  "sound": 8,
   "accuracy": 9,
   "look": 8
  },
- "archive_pictures": 2,
+ "archive_pictures": 5,
  "ai_usage": {
-  "calls": 28,
+  "calls": 33,
   "by_model": {
-   "gemini-3.5-flash-lite": 26,
-   "gemini-3.8-flash": 2
+   "gemini-3.5-flash-lite": 31,
+   "gemini-3.6-flash": 2
   }
  }
 }
