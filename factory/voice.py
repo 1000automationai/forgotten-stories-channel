@@ -123,6 +123,9 @@ class VoiceQuota(RuntimeError):
     pass
 
 
+_dead_keys = set()
+
+
 def _gemini_say(text, mood, cache):
     """One scene with the Gemini voice. Cached by text+mood+voice, so a rebuild never spends quota twice."""
     import base64, hashlib, os, time
@@ -142,14 +145,20 @@ def _gemini_say(text, mood, cache):
             a, _ = sf.read(f, dtype="float32")
             return a
     f = cache / f"{h}-{tag}.wav"
-    key = os.environ["GEMINI_API_KEY"]
+    # Several free keys (each Google project has its own daily voice limit); same model, so the same voice.
+    keys = [os.environ[k] for k in ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3") if os.environ.get(k)]
     # Short "Say <style>:" form: longer instructions get read aloud (seen in the 23 Dec test).
     prompt = f"Say {style}, like a real documentary narrator: {text}"
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                 "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": vname}}}}}
     last = ""
-    for rnd in range(4):
+    global _dead_keys
+    for rnd in range(4 * len(keys)):
+        live = [k for k in keys if k not in _dead_keys]
+        if not live:
+            break
+        key = live[0]
         try:
             r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
                               f"?key={key}", json=body, timeout=300)
@@ -164,7 +173,9 @@ def _gemini_say(text, mood, cache):
         last = f"{r.status_code} {r.text[:160]}"
         log("gemini voice", model, last)
         if r.status_code == 429 and "PerDay" in r.text:
-            break  # daily quota gone: waiting minutes will not help
+            _dead_keys.add(key)  # this key's daily quota is gone: try the next key (same model)
+            log(f"gemini voice: key {keys.index(key) + 1} used up for today")
+            continue
         time.sleep(40 * (rnd + 1))
     raise VoiceQuota(f"Gemini voice {model} unavailable ({last[:80]}). Same-voice rule: no other model is used. "
                      "Scenes made so far are saved; run again after the daily reset (13:30 India time).")
