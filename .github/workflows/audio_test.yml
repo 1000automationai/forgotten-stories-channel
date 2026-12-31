@@ -43,6 +43,15 @@ jobs:
           VOICE_ENGINE: ${{ inputs.engine }}
           PYTHONUNBUFFERED: "1"
         run: python -m factory.audio_test "$F"
+      - name: Save finished voice parts (even if the test stopped)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          F: ${{ inputs.folder }}
+        run: |
+          (cd "videos/$F/_work" && zip -qr ../../../voicecache.zip gemini_cache) || true
+          gh release view "script-$F" >/dev/null 2>&1 || gh release create "script-$F" --title "Script + audio test: $F" --notes "Voice parts" --prerelease
+          [ -f voicecache.zip ] && gh release upload "script-$F" voicecache.zip --clobber || true
       - name: Publish the audio test
         env:
           GH_TOKEN: ${{ github.token }}
