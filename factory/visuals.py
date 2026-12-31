@@ -600,7 +600,8 @@ def check_pictures(plan, folder, script, only=None, tag=""):
             log(f"picture check stopped: free AI quota used up ({len(items) - k} pictures unchecked)")
             break
         ids = {g["id"] for g in group}
-        got = {f["id"]: f for f in res.get("flags", []) if f.get("id") in ids}
+        raw = res if isinstance(res, list) else (res.get("flags", []) if isinstance(res, dict) else [])
+        got = {f["id"]: f for f in raw if isinstance(f, dict) and f.get("id") in ids}
         bad += list(got.values())
         for g in group:
             f = got.get(g["id"])
