@@ -2,20 +2,20 @@
 
 | Time | What | Rule | Severity | Fix |
 |---|---|---|---|---|
-| 0:00 | Topic duplication with immediately preceding video (Video #1: 'Seven Soldiers and One Mother: The Christmas Eve Truce of 1944'). | Rulebook: Repetitive Content / 6-Video Test H | RED | Do not produce back-to-back videos on the exact same story (Fritz Vincken Christmas Eve Truce of 1944). Choose a new, unmade historical event. |
-| 1:41 | Visual mismatch: Frame shows a modern museum aircraft (C-53 Skytrooper) while narration explains the map bulge of the Battle of the Bulge. | Visual matching (SOP Part E) | AMBER | Replace aircraft photo with an animated tactical map showing the Ardennes bulge. |
-| 14:01 | Visual mismatch: Dark abstract tape header / texture shown during narration about the Canadian television film 'Silent Night'. | Visual matching (SOP Part E) | AMBER | Replace with archive photo or poster graphic referencing the 2002 movie or television broadcast. |
+| 0:00 | Topic duplication with immediately preceding video ('Seven Soldiers and One Mother: The Christmas Eve Truce of 1944'). | YouTube Repetitive Content / Channel Rule: Videos already made (never repeat) | RED | Do not produce or publish a duplicate video on the Fritz Vincken 1944 Christmas Eve truce story when it was published as the channel's most recent video. Select a new, unmade topic from history. |
+| 0:00 | Title option #5 ('Seven Soldiers, One Mother, and a Christmas Truce') repeats the structure and wording of the recent title ('Seven Soldiers and One Mother: The Christmas Eve Truce of 1944'). | Titles: no more than 2 of the last 6 titles may start or structure the same way | AMBER | Use Title Option #3 ('How a Rusted Compass Proved a Christmas Truce') or #2 to focus on a distinct question/angle. |
+| 11:41 | AI recreations of real historical figures (Fritz Vincken and Ralph Blank in old age). | AI and real people: dead ordinary figures allowed with AI RECREATION badge | GREEN | Ensure the 'AI RECREATION' on-screen badge remains clearly visible throughout frames 11:41 to 13:21. |
 
-Self-score (fix anything under 8): {'hook': 7, 'sync': 7, 'pacing': 8, 'captions': 8, 'sound': 8, 'accuracy': 9, 'look': 8}
+Self-score (fix anything under 8): {'hook': 7, 'sync': 9, 'pacing': 9, 'captions': 9, 'sound': 9, 'accuracy': 9, 'look': 9}
 
 ## Three viewer decisions (why click / why keep watching / why come back)
-- click: Strong high-stakes war title/thumbnail hooks regarding enemies putting down arms on Christmas.
-- keep watching: Well-paced chronological storytelling with emotional tension and historical hedging.
-- come back: Weakened significantly by topic repetition right after the previous video on the exact same event.
-- weakest: come_back
+- click: Weakened due to severe topic overlap with the immediate previous channel upload about the exact same 1944 Christmas Truce.
+- keep watching: Strong pacing, sensory narrative hook inside 15 seconds, and effective re-hooks every 60-90 seconds.
+- come back: High emotional payoff and solid historical verification (Ralph Blank's compass, Reagan speech reference).
+- weakest: click
 
 ## 6-video test (score 3/4; all 4 must be YES before upload)
-- Q1: NO - The story and opening premise are identical to the previous video (#1), covering Fritz Vincken's cabin on Christmas Eve 1944.
-- Q2: YES - Clear breakdown of source hedging (Fritz's account vs. Ralph Blank's compass evidence).
-- Q3: YES - Human perspective on wartime compassion and maternal strength.
-- Q4: YES - Historical context regarding ABMC documentation and witness verification.
+- Q1: NO - The video covers the exact same story (Fritz Vincken 1944 truce) as the previous upload, creating a repetitive viewer experience.
+- Q2: YES - Features ABMC documentation, Ralph Blank's compass proof, and Reagan's 1985 speech detail.
+- Q3: YES - Explores maternal courage over military duty with an honest evaluation of source reliability.
+- Q4: YES - Viewers learn how a 50-year-old compass confirmed a childhood memory.

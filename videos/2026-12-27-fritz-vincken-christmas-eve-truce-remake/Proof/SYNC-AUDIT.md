@@ -1,16 +1,15 @@
 # Sync audit (SOP Part E2)
 
-Shots: 313 · flagged by rules: 0 · flagged by picture check: 8
+Shots: 329 · flagged by rules: 0 · flagged by picture check: 7
 
 | Shot | Time | Problem |
 |---|---|---|
-| s005 10s | | The text mentions three American soldiers and four German soldiers, but the image shows a different number or grouping of soldiers. |
-| s0304 862s | | Picture shows a cabin in the snow, but the narration mentions 'the real story does not need a film'. |
-| s0307 873s | | Picture shows a cabin in the snow, but the narration says 'a German mother opened her door twice'. |
-| s0308 877s | | Picture shows a cabin in the snow, but the narration says 'the enemy, and once to her own side'. |
-| s0309 881s | | Picture shows a cabin in the snow, but the narration says 'And she made them all leave their guns outside'. |
-| s0310 884s | | Picture shows a call-to-action slide ('WHERE ARE YOU WATCHING FROM?'), but the narration asks 'Where are you watching from?'. |
-| s0311 886s | | Picture shows a cabin in the snow, but the narration says 'Tell us in the comments, and tell'. |
-| s0312 888s | | Picture shows soldiers loading a truck, but the narration asks 'us would you have opened that door?'. |
+| s005 10s | | The text mentions three American soldiers and four German soldiers, but the image shows five soldiers in total (three American, two German) sitting together. |
+| s066 174s | | The narration mentions cooking a chicken with potatoes, but the pot shows a bubbling broth/stew without visible chicken or potatoes. |
+| s153 426s | | The spoken words mention collecting the American guns, but the picture shows a woman holding a rifle in a European setting with German-uniformed soldiers. |
+| s181 502s | | The caption says "one was caring for the other," but the image shows a German soldier aggressively searching or frisking the wounded American/soldier, rather than caring for him. |
+| s185 515s | | The caption says "One of the Germans, a corporal opened his pack," but the image shows a soldier sitting at a table with other soldiers around it, not opening a pack. |
+| s210 581s | | The image shows a graphic with the text 'DECEMBER 25 Christmas Day, 1944' while the narration says 'In the morning, it was Christmas', lacking visual continuity of a morning scene. |
+| s239 662s | | The image still shows German soldiers walking away rather than American soldiers carrying their wounded friend. |
 
 Contact sheets: sync-sheet-*.jpg in this folder.

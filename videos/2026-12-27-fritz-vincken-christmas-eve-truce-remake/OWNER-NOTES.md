@@ -15,3 +15,4 @@
 
 - 31 Dec 2026 00:52 IST: owner asked to upload as Unlisted. Uploaded to @ForgottenStoriesDocs: https://youtu.be/agWrzFA1vG4 (Unlisted, YouTube checks: no issues). Title: How One Mother Stopped 7 Enemy Soldiers From Fighting on Christmas Eve 1944. Thumbnail A. AI disclosure Yes. Channel rules check still queued at upload time (private-repo Actions queue).
 - 2026-12-31: build 'full' started by the owner, script approved = yes
+- 2027-01-01: build 'full' started by the owner, script approved = yes
