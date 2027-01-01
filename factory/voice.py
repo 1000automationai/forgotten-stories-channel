@@ -124,6 +124,8 @@ class VoiceQuota(RuntimeError):
 
 
 _dead_keys = set()
+_last_heard = []
+_DIRECTION = {"say", "calmly", "clearly", "steady", "even", "unhurried", "pace", "warm", "engaged", "documentary", "narrator", "like", "real"}
 
 
 def _gemini_say(text, mood, cache):
@@ -208,6 +210,19 @@ def _even_pace(audio, ws, n):
     return out, [[w, x * f, y * f] for w, x, y in ws]
 
 
+
+def _direction_end(text):
+    """End time of a read-out direction at the start of the last aligned clip (0 if none)."""
+    norm = lambda x: re.sub(r"[^a-z]", "", x.lower())
+    script = {norm(w) for w in text.split()}
+    heard = [(norm(w), a, b) for w, a, b in _last_heard if a < 25]
+    hits = [i for i, (w, a, b) in enumerate(heard) if w in {"narrator", "documentary", "unhurried", "engaged"} and w not in script]
+    if not hits:
+        return 0.0
+    i = max(hits)
+    run = sum(1 for w, a, b in heard[max(0, i - 12):i + 1] if w in _DIRECTION)
+    return heard[i][2] + 0.05 if run >= 3 else 0.0
+
 def _align(audio, text):
     """Word timings for a Gemini clip: a small free speech recogniser hears the clip, and the script's words
     are matched to what it heard (unmatched words are spread between their neighbours)."""
@@ -219,6 +234,8 @@ def _align(audio, text):
     a16 = np.interp(np.arange(0, len(audio), SR / 16000), np.arange(len(audio)), audio).astype(np.float32)
     segs, _ = _asr.transcribe(a16, language="en", word_timestamps=True, vad_filter=False)
     heard = [(w.word.strip(), w.start, w.end) for sg in segs for w in (sg.words or [])]
+    global _last_heard
+    _last_heard = heard
     norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
     script_words = text.replace("~", " ").split()
     sm = difflib.SequenceMatcher(None, [norm(w) for w in script_words], [norm(h[0]) for h in heard], autojunk=False)
@@ -268,6 +285,13 @@ def narrate(scenes, out_dir, voice=None, scene_gap=0.45):
             if matched < 0.85:
                 log(f"voice scene {s['n']}: only {matched:.0%} of words heard; regenerating once")
                 audio = _gemini_say(s["text"].replace("~", "...") + " ", s.get("mood"), out_dir / "gemini_cache")
+                ws, matched = _align(audio, s["text"])
+            # Owner 1 Jan 2027: the voice sometimes reads our direction aloud ("Say calmly and clearly ... like a real
+            # documentary narrator"). Find it in what the recogniser heard and cut everything up to its end.
+            cut = _direction_end(s["text"])
+            if cut:
+                log(f"voice scene {s['n']}: removed read-out direction ({cut:.1f}s)")
+                audio = audio[int(cut * SR):]
                 ws, matched = _align(audio, s["text"])
             # Safety: cut anything spoken before the first / after the last script word (e.g. read-out directions)
             head = max(0.0, ws[0][1] - 0.15) if ws else 0.0
