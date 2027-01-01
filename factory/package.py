@@ -123,7 +123,7 @@ def thumbnails(plan, folder, out_dir, script):
         d = ImageDraw.Draw(im)
         words = t.get("text", "").upper().split()
         lines = [" ".join(words[:2]), " ".join(words[2:4])] if len(words) > 2 else [" ".join(words)]
-        y = 470 if len(lines) == 2 else 560
+        y = 420 if len(lines) == 2 else 540  # 1 Jan 2027: the second line was cut off at the bottom edge
         for j, line in enumerate(lines):
             d.text((60, y + j * 125), line, font=render._font(120), fill=(255, 255, 255) if j == 0 else (255, 200, 0),
                    stroke_width=8, stroke_fill=(0, 0, 0))
@@ -155,7 +155,7 @@ def metadata(script, timeline, folder, out_dir, credits, shorts):
             "\n\nSOURCES\n" + "\n".join(f"- {s}" for s in sources[:15]) +
             "\n\nSpotted an error? Tell us in the comments — corrections are pinned."
             "\n\nThis video uses AI-generated recreations (labelled AI RECREATION on screen) together with real archive "
-            "pictures. Narration voice: Kokoro (open-source AI voice). Music: original score.\n"
+            f"pictures. Narration voice: {'Google Gemini text-to-speech' if timeline.get('engine') == 'gemini' else 'Kokoro (open-source AI voice)'}. Music: original score.\n"
             "\nPICTURE CREDITS\n" + "\n".join(credit_lines))
     text = ("TITLE OPTIONS\n" + "\n".join(f"{i + 1}. {t}" for i, t in enumerate(res.get("titles", []))) +
             "\n\nDESCRIPTION\n" + desc + "\n\nTAGS\n" + ", ".join(res.get("tags", [])) +
