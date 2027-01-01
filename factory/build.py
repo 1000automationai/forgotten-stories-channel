@@ -31,6 +31,63 @@ def busiest_window(shots, length=15.0, search_until=240.0):
     return best_t, best_t + length
 
 
+
+def _overlap(a, b):
+    wa, wb = set(re.findall(r"[a-z']+", a.lower())), set(re.findall(r"[a-z']+", b.lower()))
+    return len(wa & wb) / max(1, len(wa | wb))
+
+
+def _match_shots(items, shots):
+    """items: dicts with sentence, words, start, _key -> {key: new shot id}; same sentence, best word overlap, each shot once."""
+    out, used = {}, set()
+    for it in sorted(items, key=lambda x: x.get("start", 0)):
+        cands = [s for s in shots if s.get("sentence") == it.get("sentence") and s["id"] not in used]
+        if not cands:
+            continue
+        best = max(cands, key=lambda s: (_overlap(it.get("words", ""), s.get("words", "")), -abs(s.get("start", 0) - it.get("start", 0))))
+        out[it["_key"]] = best["id"]
+        used.add(best["id"])
+    return out
+
+
+def _move_pictures(folder, mapping):
+    ai = folder / "ai"
+    if not ai.exists():
+        return
+    tmp = folder / "_work" / "ai_move"
+    tmp.mkdir(parents=True, exist_ok=True)
+    moved = 0
+    for old, new in mapping.items():
+        for pat in (f"{old}.png", f"clip_{old}.mp4"):
+            f = ai / pat
+            if f.exists():
+                f.rename(tmp / pat.replace(old, new)); moved += 1
+    for f in ai.glob("s*.png"):  # pictures whose sentence no longer exists: made again
+        f.unlink()
+    for f in tmp.iterdir():
+        f.rename(ai / f.name)
+    log(f"new shot numbers: moved {moved} old pictures to their matching shots")
+
+
+def _place_hand_pictures(folder, plan):
+    """Owner-approved hand-made pictures (Google Flow) live in flow/pics with the words they belong to (flow/pic_map.json).
+    They are put on the shot that says those words in the current plan, whatever its number, and locked."""
+    mf = folder / "flow" / "pic_map.json"
+    if not mf.exists():
+        return
+    m = read_json(mf)
+    ai = folder / "ai"
+    ai.mkdir(exist_ok=True)
+    pics = [dict(v, _key=k) for k, v in m.items() if k.endswith(".png")]
+    clips = [dict(v, _key=k) for k, v in m.items() if k.endswith(".mp4")]
+    locked = set()
+    for group, fmt in ((pics, "{}.png"), (clips, "clip_{}.mp4")):
+        for key, sid in _match_shots(group, plan["shots"]).items():
+            shutil.copy(folder / "flow" / "pics" / key, ai / fmt.format(sid))
+            locked.add(sid)
+    (folder / "LOCKED.txt").write_text("\n".join(sorted(locked)) + "\n")
+    log(f"hand-made pictures placed and locked: {len(locked)}")
+
 def main(name, mode="full"):
     folder = VIDEOS / name
     script = read_json(folder / "script.json")
@@ -41,7 +98,7 @@ def main(name, mode="full"):
     report = {"video": name, "mode": mode}
 
     # 1. voice (reused when the script has not changed)
-    sh = _hash([(s["text"], s["mood"]) for s in script["scenes"]] + [setting("VOICE"), setting("VOICE_ENGINE"), setting("GEMINI_VOICE"), setting("VOICE_TEMPO", "1.0"), setting("VOICE_STEADY", "1"), setting("VOICE_TARGET_WPM", "150")])
+    sh = _hash([(s["text"], s["mood"]) for s in script["scenes"]] + [setting("VOICE"), setting("VOICE_ENGINE"), setting("GEMINI_VOICE"), setting("VOICE_TEMPO", "1.0"), setting("VOICE_STEADY", "1"), setting("VOICE_TARGET_WPM", "150"), setting("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")])
     if (work / "voice.wav").exists() and read_json(work / "voice_hash.json") == sh:
         timeline, words = read_json(work / "timeline.json"), read_json(work / "words.json")
     else:
@@ -52,10 +109,14 @@ def main(name, mode="full"):
     # 2. shot plan (one picture per sentence, max 5 s)
     plan = read_json(work / "plan.json")
     if not plan or plan.get("voice_hash") != sh:
+        old_plan = plan
         sents = visuals.sentences(script, words)
         plan = visuals.plan_shots(script, sents)
         plan["voice_hash"] = sh
         write_json(work / "plan.json", plan)
+        if old_plan:  # a new voice gives new shot numbers: move the old pictures to the shots with the same words
+            _move_pictures(folder, _match_shots([dict(s, _key=s["id"]) for s in old_plan["shots"]], plan["shots"]))
+    _place_hand_pictures(folder, plan)
     if mode == "preview" and setting("PREVIEW_FIRST_SECONDS", ""):  # owner 27 Dec 2026: check the first minute
         window = (0.0, float(setting("PREVIEW_FIRST_SECONDS")))
     else:
