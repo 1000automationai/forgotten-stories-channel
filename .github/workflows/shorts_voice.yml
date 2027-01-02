@@ -1,0 +1,56 @@
+name: 2c - Voice for hand-written Shorts
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "Video folder name under videos/"
+        required: true
+      engine:
+        description: "Voice: gemini (Orus, daily free limit) or kokoro (always free)"
+        default: "gemini"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shorts-voice
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+          pip install -q -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          pip uninstall -y -q spacy-curated-transformers curated-transformers || true
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: kokoro-v1
+      - name: Shorts voice
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          F: ${{ inputs.folder }}
+          VOICE_ENGINE: ${{ inputs.engine }}
+          VOICE_TARGET_WPM: "160"
+          PYTHONUNBUFFERED: "1"
+        run: python -m factory.shorts_voice "$F"
+      - name: Save Shorts voice (even if it stopped)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          F: ${{ inputs.folder }}
+        run: |
+          (cd "videos/$F/_work" && zip -qr ../../../shortsvoice.zip shorts) || true
+          gh release view "script-$F" >/dev/null 2>&1 || gh release create "script-$F" --title "Script + audio test: $F" --notes "Voice parts" --prerelease
+          [ -f shortsvoice.zip ] && gh release upload "script-$F" shortsvoice.zip --clobber || true
