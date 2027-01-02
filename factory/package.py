@@ -72,14 +72,21 @@ def make_short(k, sh, picture, mix_wav, words, work, out_dir):
     fw, fh = 1674, 942  # picture shown 1.55x wide in the middle of the vertical frame
     punch = f"zoompan=z='1+0.12*mod(floor(on/75),2)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={fw}x{fh}:fps=30"
     vid = sw / "body.mp4"
-    run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", hook_len, "-i", first, "-ss", t0, "-t", body, "-i",
-         picture, "-i", overlay, "-filter_complex",
-         f"[0:v]fps=30,format=yuv420p[h0];[1:v]fps=30,format=yuv420p[b0];[h0][b0]concat=n=2:v=1[src];"
-         f"[src]split[a][b];[a]scale={VW}:{VH}:force_original_aspect_ratio=increase,crop={VW}:{VH},boxblur=30[bg];"
-         f"[b]scale={fw}:{fh},{punch}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2-80[v0];"
-         f"[v0][2:v]overlay=0:0:enable='lt(t,{hook_len + 6:.2f})'[v]",
-         "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-r", 30, "-t", hook_len + body, vid],
-        timeout=1200)
+    for attempt, motion in enumerate((punch, "null")):  # 1 Jan 2027: one Short's zoom step hung for 20 min; retry without it
+        try:
+            run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", hook_len, "-i", first, "-ss", t0, "-t", body, "-i",
+                 picture, "-i", overlay, "-filter_complex",
+                 f"[0:v]fps=30,format=yuv420p[h0];[1:v]fps=30,format=yuv420p[b0];[h0][b0]concat=n=2:v=1[src];"
+                 f"[src]split[a][b];[a]scale={VW}:{VH}:force_original_aspect_ratio=increase,crop={VW}:{VH},boxblur=30[bg];"
+                 f"[b]scale={fw}:{fh},{motion}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2-80[v0];"
+                 f"[v0][2:v]overlay=0:0:enable='lt(t,{hook_len + 6:.2f})'[v]",
+                 "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-r", 30,
+                 "-t", hook_len + body, vid], timeout=900)
+            break
+        except Exception as e:
+            log(f"short {k + 1}: picture step failed ({str(e)[:80]}), {'retrying without zoom' if attempt == 0 else 'giving up'}")
+            if attempt:
+                raise
     endv = sw / "end.mp4"
     run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", endc, "-t", 2.5, "-vf", "fps=30,format=yuv420p",
          "-c:v", "libx264", "-preset", "veryfast", endv])
